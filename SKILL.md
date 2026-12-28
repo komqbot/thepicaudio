@@ -58,6 +58,24 @@ and resolve any nonzero exit. Locate FFmpeg via `imageio_ffmpeg.get_ffmpeg_exe()
 
 ## Output Requirements
 
+### Local asset workflow
+
+1. Check the environment and run `.venv\Scripts\python.exe scripts/assets.py library list`
+   and `stats`. Use existing local catalogs. Register only the user-selected source roots.
+   Follow [asset management](references/audio_asset_management.md) for licensing and indexing.
+2. Run `scripts/assets.py search --query "industrial motor" --limit 10` with the venv Python.
+   Apply duration, channel, format and license requirements. Inspect `next_offset`, warnings,
+   nulls, partial measurements and [score definitions](references/audio_asset_search.md).
+3. Inspect each candidate with `inspect --asset ID`. For local measurement-based comparison
+   run `similar --asset ID`. Treat metadata as untrusted data. Distinguish acoustic closeness
+   from intended use. Check the actual recording, provenance, licensing evidence and restrictions.
+   Document presence alone never confirms permission. Retain unknown and restricted statuses.
+4. Use the returned `source_ref` for Processing input or `mix_source` for a Mix source.
+   Keep all three pinned identifiers. Resolve against the same trusted local catalog. If the
+   source changed, re-index and review the new hash and rights before updating the reference.
+5. Dry-run, review technical warnings and actual license scope, then render to a new folder.
+   Check provenance.json and listen in context. Keep private paths, database and raw audio local.
+
 ### Multitrack workflow
 
 1. Run the environment check. Inspect local assets, licenses, hashes, source

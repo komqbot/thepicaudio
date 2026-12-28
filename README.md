@@ -1,5 +1,30 @@
 # ThePicAudio
 
+## 로컬 효과음 카탈로그
+
+아래 PowerShell 예제에서 경로와 제품명은 보유한 라이브러리에 맞게 바꾸세요.
+스크립트는 외부 오디오를 읽고 로컬 SQLite에 메타데이터와 수치만 기록합니다.
+
+```powershell
+$py = '.\.venv\Scripts\python.exe'
+& $py scripts/check_environment.py
+& $py scripts/assets.py library add --id factory --name 'Factory SFX' --root 'D:\SFX\Factory'
+& $py scripts/assets.py index --library factory --workers 2 --profile light --progress
+& $py scripts/assets.py stats
+$hits = & $py scripts/assets.py search --query 'industrial motor' --max-duration 6 --limit 10 | ConvertFrom-Json
+if ($hits.count -gt 0) {
+    $hit = $hits.results[0]
+    & $py scripts/assets.py inspect --asset $hit.asset_id
+    & $py scripts/assets.py similar --asset $hit.asset_id --limit 5
+}
+```
+
+처음 등록한 자료의 사용권 상태는 기본적으로 `unknown`입니다. 제작 전 문서와 사용 범위를
+확인하세요. 검색 결과의 `source_ref`는 Processing의 input에, `mix_source`는
+Mix의 sources 아래 한 항목에 넣습니다. 경로가 바뀌면 재연결 후 인덱싱하고
+파일이 달라지면 해시를 재검토합니다. [관리와 라이선스](references/audio_asset_management.md) ·
+[검색, 유사도와 레시피 연결](references/audio_asset_search.md)
+
 ## 멀티트랙 프로젝트
 
 저장소 루트의 PowerShell에서 실행합니다. 헤드리스 믹서는 외부 파일과

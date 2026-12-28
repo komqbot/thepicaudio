@@ -45,7 +45,7 @@ def local(root, name):
     return path
 
 
-def validate(root, recipe, *, embedded=False):
+def validate(root, recipe, *, embedded=False, asset_log=None):
     keys = {"schema_version", "input", "output", "operations", "format", "validation", "seed"}
     if not isinstance(recipe, dict) or set(recipe) != keys or recipe["schema_version"] != "1.0":
         raise ValueError("Expected exact recipe 1.0 fields")
@@ -64,7 +64,13 @@ def validate(root, recipe, *, embedded=False):
                 raise ValueError("Invalid max_peak")
         elif type(v) is not int or v < 1:
             raise ValueError(f"Invalid {key}")
-    src = local(root, recipe["input"])
+    if isinstance(recipe["input"], dict):
+        from .asset_store import resolve
+        src, origin = resolve(recipe["input"])
+        if asset_log is not None:
+            asset_log["asset"] = origin
+    else:
+        src = local(root, recipe["input"])
     if embedded:
         target = local(root, recipe["output"])
         if target.suffix.lower() != ".wav" or target == src:
@@ -109,10 +115,15 @@ def run(filename, dry=False, plots=False, log=None):
     recipe = json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique,
                         parse_constant=reject_constant)
     log["recipe"] = recipe
-    src, dest = validate(path.parent, recipe)
+    src, dest = validate(path.parent, recipe, asset_log=log)
     if not src.is_file():
         raise ValueError("Expected input file")
     log.update(versions=versions(), input_sha256=digest(src))
+    if "asset" in log:
+        if log["input_sha256"] != log["asset"]["sha256"]:
+            raise ValueError("Asset changed during processing")
+        if log["asset"]["license_status"] != "confirmed":
+            log["warnings"].append("Review asset license: " + log["asset"]["license_status"])
 
     def resolve_ir(name, record):
         impulse = local(path.parent, name)

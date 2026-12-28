@@ -19,6 +19,7 @@ MASTER = ["gain_db", "operations"]
 SEND = ["bus", "db", "mode"]
 SCHEMA = dict(schema_version="mix-1.0", required=PROJECT, limits=LIMITS,
               seed_policy=["recipe","project"], sample_rate_hz=[8000,192000], channels=[1,2],
+              asset=dict(type="asset",required=["type","library_id","asset_id","sha256"]),
               source=dict(required=["type","path"], types=["audio","processing","synthesis"],
                           optional=["license"]),
               track=dict(fields=TRACK, required=["id","name","clips"]),
@@ -225,14 +226,21 @@ def render(project, root, log):
     log.update(sources={}, routes={}, order=[t["id"] for t in tracks] + order + ["master"])
     for key, spec in definitions.items():
         identifier(key)
-        fields(spec, ["type","path","license"], ["type","path"])
-        path = local(root, spec["path"])
-        x, sr, info = refs.load(path, spec["type"])
+        if isinstance(spec, dict) and spec.get("type") == "asset":
+            path, origin = refs.pinned({k:v for k,v in spec.items() if k != "type"})
+            x, sr, info = refs.load(path,"audio",origin=origin)
+            if info["sha256"] != origin["sha256"]:
+                raise ValueError("Cached asset hash mismatch")
+        else:
+            fields(spec, ["type","path","license"], ["type","path"])
+            path = local(root, spec["path"])
+            x, sr, info = refs.load(path, spec["type"])
+            origin = None
         if path not in converted:
             converted[path] = refs.convert(x, sr, rate, channels)
         sources[key] = converted[path]
         log["sources"][key] = dict(path=info["path"], sha256=info["sha256"],
-                                   license=spec.get("license"), converted=shape(sources[key], rate))
+                                   license=origin or spec.get("license"), converted=shape(sources[key], rate))
     if channels == 1 and any("pan" in t for t in tracks):
         raise ValueError("Pan requires stereo project")
     solo = any(t.get("solo") and not t.get("mute") for t in tracks)

@@ -63,7 +63,14 @@ class Sources:
         x, sr, meta = self.load(path, "audio")
         return x, sr, meta["source"]
 
-    def load(self, path, kind):
+    def pinned(self, ref):
+        from .asset_store import resolve
+        path, origin = resolve(ref)
+        if origin["license_status"] != "confirmed":
+            self.log["warnings"].append(f"Review license: {origin['asset_id']} / {origin['license_status']}")
+        return path, origin
+
+    def load(self, path, kind, *, origin=None):
         if path in self.active or len(self.active) >= LIMITS["depth"]:
             raise ValueError("Source cycle or depth exceeded")
         if path in self.cache:
@@ -74,7 +81,12 @@ class Sources:
                 or path.stat().st_size > 256 * 1024**2):
             raise ValueError("Invalid dependency or too many files")
         self.active.add(path)
-        entry = dict(path=str(path.relative_to(self.root)), type=kind, sha256=digest(path))
+        entry = dict(path=str(path.relative_to(self.root)) if origin is None else str(path),
+                     type=kind, sha256=digest(path))
+        if origin is not None:
+            entry["asset"] = origin
+            if entry["sha256"] != origin["sha256"]:
+                raise ValueError("Asset hash mismatch")
         self.files[path] = entry
         self.log["dependencies"].append(entry)
         if kind == "audio":
@@ -101,12 +113,17 @@ class Sources:
                 x, sr = synthesize(resolved, entry, work_budget=self.harmonics)
                 self.usage["harmonic_work"] = 96000000 - self.harmonics[0]
             elif kind == "processing":
-                source, _ = validate(path.parent, recipe, embedded=True)
+                source, _ = validate(path.parent, recipe, embedded=True, asset_log=entry)
                 subkind = "audio"
-                if source.suffix.lower() == ".json":
+                if "asset" in entry:
+                    if entry["asset"]["license_status"] != "confirmed":
+                        self.log["warnings"].append(f"Review license: {entry['asset']['asset_id']}")
+                elif source.suffix.lower() == ".json":
                     subkind = {"1.0":"processing", "synthesis-1.0":"synthesis"}.get(
                         load_json(source)["schema_version"])
-                x, sr, child = self.load(source, subkind)
+                x, sr, child = self.load(source, subkind, origin=entry.get("asset"))
+                if "asset" in entry and entry["asset"]["sha256"] != child["sha256"]:
+                    raise ValueError("Processing asset hash mismatch")
                 entry.update(input_sha256=child["sha256"], history=[], seed=recipe["seed"])
                 x, sr = self.effects(x.copy(), sr, recipe["operations"], entry, path.parent, "source")
             else:

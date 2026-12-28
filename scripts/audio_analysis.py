@@ -30,14 +30,14 @@ def db(value):
     return float(20 * np.log10(value)) if value > 0 else None
 
 
-def spectrum(x, rate):
+def spectrum(x, rate, *, display=True):
     size = 2048
     hop = size // 2
     window = np.hanning(size)
     count = 1 + max(0, (len(x) - size + hop - 1) // hop)
     width = (count + 999) // 1000
-    image = np.zeros((size // 2 + 1, (count + width - 1) // width))
-    total = np.zeros(len(image))
+    image = np.zeros((size // 2 + 1, (count + width - 1) // width)) if display else None
+    total = np.zeros(size // 2 + 1)
     flux = np.zeros(count)
     previous = 0
     for i in range(count):
@@ -49,8 +49,9 @@ def spectrum(x, rate):
         power = np.mean(abs(fft) ** 2, axis=1) / np.sum(weights ** 2)
         power[1:-1] *= 2
         total += power
-        column = image[:, i // width]
-        np.maximum(column, power, out=column)
+        if display:
+            column = image[:, i // width]
+            np.maximum(column, power, out=column)
         magnitude = np.sqrt(power)
         flux[i] = np.maximum(magnitude - previous, 0).sum()
         previous = magnitude
@@ -72,6 +73,19 @@ def spectrum(x, rate):
     return metrics, (attacks * hop / rate).tolist(), (freq, prob, image, width * hop / rate)
 
 
+def block_rms(x, rate):
+    block = max(1, round(.01 * rate))
+    starts = np.arange(0, len(x), block)
+    energy = np.add.reduceat(np.mean(np.square(x, dtype=float), axis=1), starts)
+    return block, np.sqrt(energy / np.diff(np.r_[starts, len(x)]))
+
+
+def stereo_correlation(x):
+    if x.shape[1] >= 2 and len(x) > 1 and np.all(np.ptp(x[:, :2], axis=0)):
+        return float(np.corrcoef(x[:, :2].T)[0, 1])
+    return None
+
+
 def analyze(path):
     x, rate, source = read_audio(path)
     return analyze_samples(x, rate, source)
@@ -85,16 +99,11 @@ def analyze_samples(x, rate, source):
     clips = np.count_nonzero(abs(x) >= 1, axis=0)
     if clips.any():
         warnings.append("Samples at or above full scale")
-    block = max(1, round(.01 * rate))
-    starts = np.arange(0, n, block)
-    energy = np.add.reduceat(np.mean(np.square(x, dtype=float), axis=1), starts)
-    envelope = np.sqrt(energy / np.diff(np.r_[starts, n]))
+    block, envelope = block_rms(x, rate)
     boundaries = np.flatnonzero(np.diff(np.r_[False, envelope <= .001, False]))
     silence = [[a * block / rate, min(b * block, n) / rate]
                for a, b in boundaries.reshape(-1, 2)]
-    correlation = None
-    if channels >= 2 and n > 1 and np.all(np.ptp(x[:, :2], axis=0)):
-        correlation = float(np.corrcoef(x[:, :2].T)[0, 1])
+    correlation = stereo_correlation(x)
     level, true_peak = loudness(x, rate, warnings)
     spectral, onsets, display = spectrum(x, rate)
     if spectral["centroid_hz"] is None:
