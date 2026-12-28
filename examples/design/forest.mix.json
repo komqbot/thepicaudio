@@ -1,0 +1,72 @@
+{
+  "schema_version": "mix-1.0",
+  "metadata": {
+    "title": "forest",
+    "license": "Local original synthesis study"
+  },
+  "sample_rate_hz": 48000,
+  "channels": 2,
+  "duration": 288000,
+  "seed": 842,
+  "sources": {
+    "canopy": {
+      "type": "synthesis",
+      "path": "signals/canopy.json"
+    },
+    "call": {
+      "type": "synthesis",
+      "path": "signals/call.json"
+    }
+  },
+  "tracks": [
+    {
+      "id": "canopy",
+      "name": "canopy",
+      "clips": [
+        {
+          "source": "canopy",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "id": "call0",
+      "name": "call0",
+      "pan": -0.42,
+      "clips": [
+        {
+          "source": "call",
+          "start": 37440
+        }
+      ]
+    },
+    {
+      "id": "call1",
+      "name": "call1",
+      "pan": 0.37,
+      "clips": [
+        {
+          "source": "call",
+          "start": 187680,
+          "gain_db": -5,
+          "pitch_semitones": -3
+        }
+      ]
+    }
+  ],
+  "buses": [],
+  "master": {},
+  "export": {
+    "output": "take-forest/master.wav",
+    "format": {
+      "container": "WAV",
+      "subtype": "FLOAT"
+    }
+  },
+  "validation": {
+    "frames": 288000,
+    "channels": 2,
+    "sample_rate_hz": 48000,
+    "max_peak": 0.85
+  }
+}

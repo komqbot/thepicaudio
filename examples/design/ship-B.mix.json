@@ -1,0 +1,83 @@
+{
+  "schema_version": "mix-1.0",
+  "metadata": {
+    "title": "ship-B",
+    "license": "Local original synthesis study"
+  },
+  "sample_rate_hz": 48000,
+  "channels": 2,
+  "duration": 192000,
+  "seed": 842,
+  "sources": {
+    "hull": {
+      "type": "synthesis",
+      "path": "signals/hull.json"
+    },
+    "flow": {
+      "type": "synthesis",
+      "path": "signals/flow.json"
+    }
+  },
+  "tracks": [
+    {
+      "id": "hull",
+      "name": "hull",
+      "clips": [
+        {
+          "source": "hull",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "name": "flow",
+      "clips": [
+        {
+          "source": "flow",
+          "start": 0
+        }
+      ],
+      "gain_db": {
+        "points": [
+          [
+            0,
+            -22
+          ],
+          [
+            0.8,
+            -22
+          ],
+          [
+            1.55,
+            -3
+          ],
+          [
+            2.7,
+            -3
+          ],
+          [
+            3.5,
+            -22
+          ]
+        ],
+        "interpolation": "smooth"
+      }
+    }
+  ],
+  "buses": [],
+  "master": {},
+  "export": {
+    "output": "take-ship-B/master.wav",
+    "format": {
+      "container": "WAV",
+      "subtype": "FLOAT"
+    }
+  },
+  "validation": {
+    "frames": 192000,
+    "channels": 2,
+    "sample_rate_hz": 48000,
+    "max_peak": 0.85
+  }
+}

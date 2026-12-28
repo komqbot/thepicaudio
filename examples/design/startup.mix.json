@@ -1,0 +1,63 @@
+{
+  "schema_version": "mix-1.0",
+  "metadata": {
+    "title": "startup",
+    "license": "Local original synthesis study"
+  },
+  "sample_rate_hz": 48000,
+  "channels": 2,
+  "duration": 144000,
+  "seed": 842,
+  "sources": {
+    "contact": {
+      "type": "synthesis",
+      "path": "signals/contact.json"
+    },
+    "rotor": {
+      "type": "synthesis",
+      "path": "signals/rotor.json"
+    }
+  },
+  "tracks": [
+    {
+      "id": "relay",
+      "name": "relay",
+      "clips": [
+        {
+          "source": "contact",
+          "start": 0
+        },
+        {
+          "source": "contact",
+          "start": 5184,
+          "gain_db": -5
+        }
+      ]
+    },
+    {
+      "id": "rotor",
+      "name": "rotor",
+      "clips": [
+        {
+          "source": "rotor",
+          "start": 9600
+        }
+      ]
+    }
+  ],
+  "buses": [],
+  "master": {},
+  "export": {
+    "output": "take-startup/master.wav",
+    "format": {
+      "container": "WAV",
+      "subtype": "FLOAT"
+    }
+  },
+  "validation": {
+    "frames": 144000,
+    "channels": 2,
+    "sample_rate_hz": 48000,
+    "max_peak": 0.85
+  }
+}

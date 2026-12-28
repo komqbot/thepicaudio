@@ -1,0 +1,73 @@
+{
+  "schema_version": "synthesis-1.0",
+  "duration_s": 0.52,
+  "sample_rate_hz": 48000,
+  "channels": 1,
+  "seed": 842,
+  "combine": "sum",
+  "layers": [
+    {
+      "generator": "sine",
+      "params": {
+        "amplitude": 0.105,
+        "frequency_hz": {
+          "points": [
+            [
+              0,
+              1190
+            ],
+            [
+              0.08,
+              720
+            ],
+            [
+              0.38,
+              860
+            ],
+            [
+              0.52,
+              690
+            ]
+          ],
+          "interpolation": "smooth"
+        }
+      },
+      "envelope": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0.045,
+            1
+          ],
+          [
+            0.26,
+            0.38
+          ],
+          [
+            0.52,
+            0
+          ]
+        ],
+        "interpolation": "smooth"
+      },
+      "modulation": {
+        "mode": "fm",
+        "rate_hz": 25,
+        "depth": 39
+      }
+    }
+  ],
+  "operations": [],
+  "format": {
+    "container": "WAV",
+    "subtype": "FLOAT"
+  },
+  "output": "virtual-call/source.wav",
+  "validation": {
+    "max_peak": 0.95,
+    "frames": 24960
+  }
+}

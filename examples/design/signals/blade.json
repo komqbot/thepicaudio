@@ -1,0 +1,85 @@
+{
+  "schema_version": "synthesis-1.0",
+  "duration_s": 1.08,
+  "sample_rate_hz": 48000,
+  "channels": 1,
+  "seed": 842,
+  "combine": "sum",
+  "layers": [
+    {
+      "generator": "sine",
+      "params": {
+        "amplitude": 0.25,
+        "frequency_hz": {
+          "points": [
+            [
+              0,
+              630
+            ],
+            [
+              0.16,
+              680
+            ],
+            [
+              1.08,
+              680
+            ]
+          ],
+          "interpolation": "smooth"
+        }
+      },
+      "envelope": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0.012,
+            1
+          ],
+          [
+            0.27,
+            0.26
+          ],
+          [
+            1.08,
+            0
+          ]
+        ],
+        "interpolation": "smooth"
+      },
+      "modulation": {
+        "mode": "pm",
+        "rate_hz": 1019,
+        "depth": {
+          "points": [
+            [
+              0,
+              1.6
+            ],
+            [
+              0.4,
+              0.45
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "interpolation": "smooth"
+        }
+      }
+    }
+  ],
+  "operations": [],
+  "format": {
+    "container": "WAV",
+    "subtype": "FLOAT"
+  },
+  "output": "virtual-blade/source.wav",
+  "validation": {
+    "max_peak": 0.95,
+    "frames": 51840
+  }
+}

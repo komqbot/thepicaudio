@@ -1,0 +1,60 @@
+{
+  "schema_version": "synthesis-1.0",
+  "duration_s": 0.62,
+  "sample_rate_hz": 48000,
+  "channels": 1,
+  "seed": 842,
+  "combine": "sum",
+  "layers": [
+    {
+      "generator": "sine",
+      "params": {
+        "amplitude": 0.12,
+        "frequency_hz": {
+          "points": [
+            [
+              0,
+              1300
+            ],
+            [
+              0.18,
+              2040
+            ],
+            [
+              0.62,
+              1990
+            ]
+          ],
+          "interpolation": "smooth"
+        }
+      },
+      "envelope": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0.08,
+            1
+          ],
+          [
+            0.62,
+            0
+          ]
+        ],
+        "interpolation": "smooth"
+      }
+    }
+  ],
+  "operations": [],
+  "format": {
+    "container": "WAV",
+    "subtype": "FLOAT"
+  },
+  "output": "virtual-spark/source.wav",
+  "validation": {
+    "max_peak": 0.95,
+    "frames": 29760
+  }
+}

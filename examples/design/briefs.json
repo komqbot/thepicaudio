@@ -1,0 +1,231 @@
+{
+  "schema_version": "design-1.0",
+  "cases": [
+    {
+      "id": "ship",
+      "brief": {
+        "sound_identity": "대형 우주선의 주 추진계. 자동차 출발과 코인 보상을 피한다.",
+        "intended_use": "조종 중 추력 단계가 바뀌었는지 확인한다.",
+        "gameplay_context": "항해 중 가속과 해제. 통신과 고장 경보 우선.",
+        "visual_context": "고정 조종석에서 0.80초에 레버를 밀고 2.70초에 놓는 모의 입력.",
+        "physical_characteristics": "선체로 전달되는 구동과 공기 흐름. 외부 진공에 직접 전파되는 음은 가정하지 않는다.",
+        "material_and_scale": "두꺼운 격벽과 큰 기체. 좌석까지 전해지는 진동을 가정한다.",
+        "motion_timing": "0.8초 상승 시작 → 1.55초 유지 → 2.70초 해제 → 3.50초 복귀.",
+        "emotional_intent": "절제된 힘과 제어 가능성",
+        "art_direction": "노후한 산업용 우주선. 소형 터빈의 과장된 고회전은 배제한다.",
+        "listening_perspective": "조종석 내부, 전방 계기 화면",
+        "reference_sounds": "원작 엔진 시안이 게임과 어울리지 않았다는 사용자 평가. 원본 파일과 화면은 미제공.",
+        "duration_s": 4,
+        "loop": "부하 시험용 4초 구간. 엔진 유지·해제 경계는 별도 제작.",
+        "runtime": "입력에 따른 기체·난류 스템 가변 믹스. 이번에는 고정 조작 로그만 시뮬레이션.",
+        "unwanted_characteristics": "인과관계 없는 상승음, 경보 같은 반복, 통신 가림",
+        "technical_constraints": {
+          "sample_rate_hz": 48000,
+          "channels": 2,
+          "format": "WAV FLOAT",
+          "max_peak": 0.85
+        },
+        "assumptions": [
+          "장면과 재생 조건은 청취 과제를 위한 가정이다. 입력은 로컬 합성이고 사용자 청취 결과는 미수집이다."
+        ],
+        "acceptance": {
+          "technical": "A와 B의 기체 스템 동일, 흐름 전체 RMS 차이 0.05 dB 이내. B의 유지 구간 RMS가 초기보다 높음.",
+          "listening": "조작 화면에서 추력 증가와 해제를 알아차리고 통신을 놓치지 않는가? 두 버전 모두 소형 기체처럼 느껴지면 보류."
+        }
+      },
+      "plan": {
+        "temporal_structure": "0.8초 상승 시작 → 1.55초 유지 → 2.70초 해제 → 3.50초 복귀.",
+        "layer_responsibilities": "기체는 주기 변화로 회전 상태를, 난류는 부하 변화를 담당한다.",
+        "frequency_harmonics_noise": "74→88→74 Hz 삼각파와 중역까지 남긴 대역 제한 핑크 잡음. 부하 시 잡음의 노출만 비교한다.",
+        "spatial_dynamic_behavior": "기체는 중앙, 좌석에 전달되는 진동. 잡음은 0.8초 이후 밀도 변화를 맡는다.",
+        "source_selection": "같은 합성 시드와 두 소스를 공유한다. 라이브러리가 연결되면 motor idle과 vent 녹음을 관점별로 대조한다.",
+        "processing_mixing": "기체·난류를 두 트랙에 유지하고 난류만 하이패스와 로우패스를 거친다. A 고정, B 부하 곡선. 마스터 처리 없음.",
+        "if_rejected": "세계관이 맞지 않으면 추력 반응을 고정하고 구조 전달 녹음과 주기파를 교체 비교한다."
+      },
+      "projects": [
+        "ship-A.mix.json",
+        "ship-B.mix.json"
+      ]
+    },
+    {
+      "id": "sword",
+      "brief": {
+        "sound_identity": "마법검의 각인 활성화. 적중과 구분한다.",
+        "intended_use": "공격 전 검의 강화 상태가 켜졌음을 알린다.",
+        "gameplay_context": "검을 들고 발동. 피격음과 시전 취소가 공존한다.",
+        "visual_context": "손잡이 접촉→검신 점등→각인 확장. 첫 발광은 0.118초 가정.",
+        "physical_characteristics": "손의 접촉으로 검신이 반응하고 각인에서 가상 에너지가 발생한다.",
+        "material_and_scale": "한 손 금속검, 손잡이가 고정된 가는 날",
+        "motion_timing": "접촉 0, 몸체 0.024초, 빛 0.118초. 꼬리는 1.2초 안에서 종료.",
+        "emotional_intent": "결단과 신비감",
+        "art_direction": "물리적 무기 형태를 유지한 절제된 마법",
+        "listening_perspective": "검을 든 플레이어의 가까운 시점",
+        "reference_sounds": "별도 참조음 없음",
+        "duration_s": 1.2,
+        "loop": "점등 단발, 유지층 별도",
+        "runtime": "승인 후 한 번. 취소 시 다음 단계의 점등 발음 억제.",
+        "unwanted_characteristics": "보상 UI처럼 들리는 장식, 이중 타격",
+        "technical_constraints": {
+          "sample_rate_hz": 48000,
+          "channels": 2,
+          "format": "WAV FLOAT",
+          "max_peak": 0.85
+        },
+        "assumptions": [
+          "장면과 재생 조건은 청취 과제를 위한 가정이다. 입력은 로컬 합성이고 사용자 청취 결과는 미수집이다."
+        ],
+        "acceptance": {
+          "technical": "세 클립 시작 0·1152·5664 프레임, 57600프레임에 종료.",
+          "listening": "점등이 적중·아이템 획득과 혼동되지 않고 검의 물성과 각인 변화가 각자 느껴지는가?"
+        }
+      },
+      "plan": {
+        "temporal_structure": "접촉 0, 몸체 0.024초, 빛 0.118초. 꼬리는 1.2초 안에서 종료.",
+        "layer_responsibilities": "접촉이 행동을, 공명이 검신을, 후행 고역이 각인 완료를 맡는다.",
+        "frequency_harmonics_noise": "짧은 대역 제한 잡음 뒤 630→680 Hz 몸체와 PM 측파대 감쇠, 뒤쪽에 상부 잔광.",
+        "spatial_dynamic_behavior": "근접 고정 스테레오 중앙, 긴 환경 리턴은 생략.",
+        "source_selection": "날이 부딪히는 짧은 소리부터 찾되 이번에는 잡음과 감쇠가 다른 자체 합성으로 대체한다.",
+        "processing_mixing": "잡음에만 필터, 접촉 기준으로 두 후속 층을 지연. 레이어별 스템 비교.",
+        "if_rejected": "보상처럼 들리면 발광 레이어부터 음소거하고 잠금과 공명의 관계를 다시 평가한다."
+      },
+      "projects": [
+        "sword.mix.json"
+      ]
+    },
+    {
+      "id": "startup",
+      "brief": {
+        "sound_identity": "산업 설비의 시동. 고장이나 작동 종료와 구별한다.",
+        "intended_use": "기동이 진행 중인지 운전 가능 상태인지 알려 준다.",
+        "gameplay_context": "발전실에서 레버를 당긴 직후. 경고와 대사가 우선한다.",
+        "visual_context": "두 접점과 축의 회전, 1.65초에 정속 표시 가정.",
+        "physical_characteristics": "릴레이 체결 후 회전부가 가속한다.",
+        "material_and_scale": "베이스에 고정한 중형 금속 하우징",
+        "motion_timing": "접점 0·0.108초 → 회전 0.20초 → 약 1.65초 안정 → 시연 종료.",
+        "emotional_intent": "작동이 진행된다는 확신",
+        "art_direction": "기능이 분명한 산업 설비",
+        "listening_perspective": "설비 옆 작업자, 실내 반응은 별도",
+        "reference_sounds": "기기의 기동 영상과 부하 표는 미제공",
+        "duration_s": 3,
+        "loop": "시동 시연만 제공. 실제 정속 루프 별도.",
+        "runtime": "정지 상태에서만 트리거. 기동 취소와 이미 가동 중일 때의 호출은 별도 검증.",
+        "unwanted_characteristics": "미사일 발사 같은 상승, 종료음으로 오인하는 급감",
+        "technical_constraints": {
+          "sample_rate_hz": 48000,
+          "channels": 2,
+          "format": "WAV FLOAT",
+          "max_peak": 0.85
+        },
+        "assumptions": [
+          "장면과 재생 조건은 청취 과제를 위한 가정이다. 입력은 로컬 합성이고 사용자 청취 결과는 미수집이다."
+        ],
+        "acceptance": {
+          "technical": "0·5184·9600프레임에 클립 배치, 144000프레임 검증.",
+          "listening": "화면의 정속 전환과 소리의 안정 구간이 맞고 차단과 혼동하지 않는가?"
+        }
+      },
+      "plan": {
+        "temporal_structure": "접점 0·0.108초 → 회전 0.20초 → 약 1.65초 안정 → 시연 종료.",
+        "layer_responsibilities": "접점은 전원이 연결됨을, 축은 속도 변화를 표시한다.",
+        "frequency_harmonics_noise": "짧은 잡음 두 번과 36→118 Hz 톱니파, 속도에 따른 AM, 고역 제한.",
+        "spatial_dynamic_behavior": "접촉과 안정 구간을 같은 위치에서 유지한다.",
+        "source_selection": "릴레이의 후속 충격과 모터의 상승이 분리되는 자료를 찾는다. 시험은 필터 잡음과 발진기로 수행한다.",
+        "processing_mixing": "접점 두 번째만 감쇠한다. 회전 트랙에 저역통과를 적용하고 꼬리를 수용한다.",
+        "if_rejected": "운전 가능 신호로 오인하면 두 번째 클릭을 뺀 버전과 비교하고 실제 정속 이벤트에 연결한다."
+      },
+      "projects": [
+        "startup.mix.json"
+      ]
+    },
+    {
+      "id": "transaction",
+      "brief": {
+        "sound_identity": "거래가 한 번 확정됐다는 짧은 UI 응답",
+        "intended_use": "중복 결제 없이 다음 행동으로 넘어갈 수 있음을 알린다.",
+        "gameplay_context": "상점 거래 완료. 포커스 이동·거절·대기와 구분한다.",
+        "visual_context": "서버 승인 후 잔액이 갱신되는 프레임",
+        "physical_characteristics": "현실의 발음체를 특정하지 않는 인터페이스 신호",
+        "material_and_scale": null,
+        "motion_timing": "확정 순간 시작, 첫 상승 뒤 짧은 감쇠",
+        "emotional_intent": "짧은 안도감",
+        "art_direction": "기존 UI의 간결한 성격 보존",
+        "listening_perspective": "위치가 고정된 2D 중앙",
+        "reference_sounds": "거래 UI에 대한 이전 긍정 평가만 제공됨. 승인 원본은 없으며 이 시안은 신규다.",
+        "duration_s": 0.16,
+        "loop": "단발",
+        "runtime": "승인 ID당 1회. 중복 응답은 억제한다. 시각 결과도 제공한다.",
+        "unwanted_characteristics": "긴 보상음, 입력만으로 성공을 암시, 연타 시 겹침",
+        "technical_constraints": {
+          "sample_rate_hz": 48000,
+          "channels": 2,
+          "format": "WAV FLOAT",
+          "max_peak": 0.85
+        },
+        "assumptions": [
+          "장면과 재생 조건은 청취 과제를 위한 가정이다. 입력은 로컬 합성이고 사용자 청취 결과는 미수집이다."
+        ],
+        "acceptance": {
+          "technical": "7680프레임, 접수 소리 없이 한 클립만 렌더.",
+          "listening": "실패·선택과 섞어 들어 성공을 구별하고 다음 대사를 놓치지 않는가?"
+        }
+      },
+      "plan": {
+        "temporal_structure": "확정 순간 시작, 첫 상승 뒤 짧은 감쇠",
+        "layer_responsibilities": "확정 표식 하나. 별도 장식의 필요성은 현재 미확인.",
+        "frequency_harmonics_noise": "880 Hz 사인 한 층, 빠른 상승과 짧은 감쇠. 추가 노이즈 없음.",
+        "spatial_dynamic_behavior": "중앙 고정. 거리에 따른 변화 없음.",
+        "source_selection": "기존 승인본이 제공되면 먼저 원본과 대조한다. 현재 단일 자체 합성.",
+        "processing_mixing": "추가 EQ와 공간 리턴을 생략하고 짧은 엔벌로프만 적용한다.",
+        "if_rejected": "실패와 혼동되면 길이와 리듬 중 하나만 바꿔 승인 빈도에서 재시험한다."
+      },
+      "projects": [
+        "transaction.mix.json"
+      ]
+    },
+    {
+      "id": "forest",
+      "brief": {
+        "sound_identity": "낯선 숲의 공기층과 멀리서 응답하는 생물",
+        "intended_use": "전투 전 탐색 장소를 유지하면서 위험 신호를 비워 둔다.",
+        "gameplay_context": "걷기와 정지, 대사와 방향 단서가 섞이는 탐색 구간",
+        "visual_context": "높은 수관, 시야 바깥 양쪽의 비가시 생물",
+        "physical_characteristics": "잎 사이 기류와 두 위치의 응답. 실제 생물 종의 소리라는 주장은 없음.",
+        "material_and_scale": "유연한 수관과 작은 생물, 넓은 공간",
+        "motion_timing": "바탕 완만한 변화. 0.78초와 3.91초에 서로 다른 호출을 예약한다.",
+        "emotional_intent": "호기심과 경계가 공존",
+        "art_direction": "생태적이지만 특정 지구 동물을 모사하지 않는 외계 숲",
+        "listening_perspective": "이동 중인 청자. 시안은 고정 청점이다.",
+        "reference_sounds": "실제 현장 녹음 없음",
+        "duration_s": 6,
+        "loop": "장기 환경의 일부. 6초 파일을 그대로 반복하는 방식은 보류.",
+        "runtime": "장기 바탕과 지역 사건을 분리하고 사건의 재발화 간격과 위치는 런타임에서 제어한다.",
+        "unwanted_characteristics": "짧은 반복 주기, 일정한 박자, 적 경보와 혼동",
+        "technical_constraints": {
+          "sample_rate_hz": 48000,
+          "channels": 2,
+          "format": "WAV FLOAT",
+          "max_peak": 0.85
+        },
+        "assumptions": [
+          "장면과 재생 조건은 청취 과제를 위한 가정이다. 입력은 로컬 합성이고 사용자 청취 결과는 미수집이다."
+        ],
+        "acceptance": {
+          "technical": "두 호출 시작점 37440·187680프레임, 총 288000프레임, 스템 분리.",
+          "listening": "경고는 들리면서 같은 장소로 인식되는가? 두 호출이 공격 신호로 오인되는가?"
+        }
+      },
+      "plan": {
+        "temporal_structure": "바탕 완만한 변화. 0.78초와 3.91초에 서로 다른 호출을 예약한다.",
+        "layer_responsibilities": "수관이 공간을 유지하고 희소 호출이 위치와 활동을 알린다.",
+        "frequency_harmonics_noise": "대역을 제한한 핑크 잡음과 FM 음색. 동일 호출의 두 번째 피치를 낮춘다.",
+        "spatial_dynamic_behavior": "고정 바탕, 서로 반대편의 점 음원 두 개, 시간 간격과 레벨 차이.",
+        "source_selection": "바람·나뭇잎·독립적 호출이 분리된 긴 원본을 찾는다. 현재는 위치 판단용 합성 대체.",
+        "processing_mixing": "공통 바탕과 호출 트랙 둘을 분리한다. 두 번째 호출만 피치 변환하고 방향과 게인을 조절한다.",
+        "if_rejected": "경고로 들리면 호출의 리듬을 먼저 바꾸고 길어진 장면에서 동일 주기 재발 여부를 다시 확인한다."
+      },
+      "projects": [
+        "forest.mix.json"
+      ]
+    }
+  ]
+}

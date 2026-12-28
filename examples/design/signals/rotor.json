@@ -1,0 +1,100 @@
+{
+  "schema_version": "synthesis-1.0",
+  "duration_s": 2.6,
+  "sample_rate_hz": 48000,
+  "channels": 1,
+  "seed": 842,
+  "combine": "sum",
+  "layers": [
+    {
+      "generator": "sawtooth",
+      "params": {
+        "amplitude": 0.27,
+        "frequency_hz": {
+          "points": [
+            [
+              0,
+              36
+            ],
+            [
+              0.31,
+              42
+            ],
+            [
+              1.45,
+              118
+            ],
+            [
+              2.6,
+              118
+            ]
+          ],
+          "interpolation": "smooth"
+        }
+      },
+      "envelope": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0.25,
+            0.7
+          ],
+          [
+            1.5,
+            1
+          ],
+          [
+            2.5,
+            1
+          ],
+          [
+            2.6,
+            0
+          ]
+        ],
+        "interpolation": "smooth"
+      },
+      "modulation": {
+        "mode": "am",
+        "depth": 0.32,
+        "rate_hz": {
+          "points": [
+            [
+              0,
+              3
+            ],
+            [
+              1.45,
+              12
+            ],
+            [
+              2.6,
+              12
+            ]
+          ],
+          "interpolation": "smooth"
+        }
+      }
+    }
+  ],
+  "operations": [
+    {
+      "op": "low_pass",
+      "params": {
+        "cutoff_hz": 1100
+      }
+    }
+  ],
+  "format": {
+    "container": "WAV",
+    "subtype": "FLOAT"
+  },
+  "output": "virtual-rotor/source.wav",
+  "validation": {
+    "max_peak": 0.95,
+    "frames": 124800
+  }
+}

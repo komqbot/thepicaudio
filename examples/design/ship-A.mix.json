@@ -1,0 +1,59 @@
+{
+  "schema_version": "mix-1.0",
+  "metadata": {
+    "title": "ship-A",
+    "license": "Local original synthesis study"
+  },
+  "sample_rate_hz": 48000,
+  "channels": 2,
+  "duration": 192000,
+  "seed": 842,
+  "sources": {
+    "hull": {
+      "type": "synthesis",
+      "path": "signals/hull.json"
+    },
+    "flow": {
+      "type": "synthesis",
+      "path": "signals/flow.json"
+    }
+  },
+  "tracks": [
+    {
+      "id": "hull",
+      "name": "hull",
+      "clips": [
+        {
+          "source": "hull",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "name": "flow",
+      "clips": [
+        {
+          "source": "flow",
+          "start": 0
+        }
+      ],
+      "gain_db": -6.6744
+    }
+  ],
+  "buses": [],
+  "master": {},
+  "export": {
+    "output": "take-ship-A/master.wav",
+    "format": {
+      "container": "WAV",
+      "subtype": "FLOAT"
+    }
+  },
+  "validation": {
+    "frames": 192000,
+    "channels": 2,
+    "sample_rate_hz": 48000,
+    "max_peak": 0.85
+  }
+}

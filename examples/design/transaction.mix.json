@@ -1,0 +1,44 @@
+{
+  "schema_version": "mix-1.0",
+  "metadata": {
+    "title": "transaction",
+    "license": "Local original synthesis study"
+  },
+  "sample_rate_hz": 48000,
+  "channels": 2,
+  "duration": 7680,
+  "seed": 842,
+  "sources": {
+    "receipt": {
+      "type": "synthesis",
+      "path": "signals/receipt.json"
+    }
+  },
+  "tracks": [
+    {
+      "id": "receipt",
+      "name": "receipt",
+      "clips": [
+        {
+          "source": "receipt",
+          "start": 0
+        }
+      ]
+    }
+  ],
+  "buses": [],
+  "master": {},
+  "export": {
+    "output": "take-transaction/master.wav",
+    "format": {
+      "container": "WAV",
+      "subtype": "FLOAT"
+    }
+  },
+  "validation": {
+    "frames": 7680,
+    "channels": 2,
+    "sample_rate_hz": 48000,
+    "max_peak": 0.85
+  }
+}

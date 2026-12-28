@@ -1,0 +1,60 @@
+{
+  "schema_version": "synthesis-1.0",
+  "duration_s": 0.15,
+  "sample_rate_hz": 48000,
+  "channels": 1,
+  "seed": 842,
+  "combine": "sum",
+  "layers": [
+    {
+      "generator": "white_noise",
+      "params": {
+        "amplitude": 0.16
+      },
+      "envelope": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0.001,
+            1
+          ],
+          [
+            0.014,
+            0.25
+          ],
+          [
+            0.1,
+            0
+          ]
+        ],
+        "interpolation": "smooth"
+      }
+    }
+  ],
+  "operations": [
+    {
+      "op": "high_pass",
+      "params": {
+        "cutoff_hz": 720
+      }
+    },
+    {
+      "op": "low_pass",
+      "params": {
+        "cutoff_hz": 4700
+      }
+    }
+  ],
+  "format": {
+    "container": "WAV",
+    "subtype": "FLOAT"
+  },
+  "output": "virtual-contact/source.wav",
+  "validation": {
+    "max_peak": 0.95,
+    "frames": 7200
+  }
+}

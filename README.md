@@ -1,5 +1,17 @@
 # ThePicAudio
 
+## 장면에 맞는 사운드 설계
+
+[작업 흐름](references/sound_design_workflow.md)에서 사용 목적과 청취 관점을 먼저 정합니다.
+[Brief 양식](references/sound_design_brief.md) → [음향 계획](references/acoustic_design_plan.md)
+→ [AI 소스 선택](references/asset_selection.md) → [렌더와 청취 비교](references/critical_listening.md)
+순으로 필요한 단계만 사용하세요. 짧은 확인음은 사건과 구분 과제 한 줄로 시작할 수 있습니다.
+이전 엔진 시안처럼 장면에서 거부된 경우에는 어떤 관점과 동작이 맞지 않는지 먼저 확인합니다.
+
+- [다섯 제작 요청과 기술 측정 결과](references/sound_design_evaluation.md)
+- [JSON Brief·설계 계획](examples/design/briefs.json)과 [실행 프로젝트](examples/design)
+- [장르별 설계 패턴](references/sound_design_patterns.md) · [게임 내 재생 정책](references/game_audio_design.md)
+
 ## 로컬 효과음 카탈로그
 
 아래 PowerShell 예제에서 경로와 제품명은 보유한 라이브러리에 맞게 바꾸세요.
