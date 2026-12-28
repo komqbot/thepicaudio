@@ -1,4 +1,4 @@
-"""Windows audio environment smoke test."""
+"""Local audio environment smoke test."""
 import importlib
 import os
 import platform
@@ -33,6 +33,9 @@ def check_ffmpeg():
 
     exe = imageio_ffmpeg.get_ffmpeg_exe()
     output = subprocess.check_output([exe, "-version"], timeout=10)
+    subprocess.run([exe, "-v", "error", "-f", "lavfi", "-i", "color=s=64x64:d=0.12",
+                    "-f", "lavfi", "-i", "anullsrc=d=0.12", "-c:v", "libx264", "-c:a", "aac",
+                    "-f", "null", "-"], timeout=20, check=True)
     print(exe, output.splitlines()[0].decode(errors="replace"))
 
 
@@ -42,9 +45,9 @@ def main():
     failed = sys.version_info[:2] != (3, 12) or sys.prefix == sys.base_prefix
     if failed:
         print("Expected Python 3.12 in a virtual environment")
-    for name in "numpy scipy soundfile pedalboard librosa matplotlib pytest imageio_ffmpeg".split():
+    for name in "numpy scipy soundfile pedalboard librosa matplotlib pytest pillow imageio_ffmpeg".split():
         try:
-            importlib.import_module(name)
+            importlib.import_module("PIL.Image" if name == "pillow" else name)
             print(name, version(name))
         except Exception as error:
             print(name, "FAILED", error)

@@ -1,0 +1,33 @@
+name: Windows alpha checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Install binary wheels and validate the environment
+        run: ./scripts/setup.ps1 -Python (Get-Command python).Source
+      - name: Run the synthetic suite
+        run: .venv/Scripts/python.exe -m pytest -q
+      - name: Check links, build and inspect the archive
+        run: .venv/Scripts/python.exe tools/package.py
+      - name: Exercise the extracted distribution
+        shell: pwsh
+        run: |
+          Expand-Archive dist/ThePicAudio-v0.1.0-alpha.zip -DestinationPath dist/check
+          $py = (Resolve-Path .venv/Scripts/python.exe).Path
+          Set-Location dist/check/thepicaudio
+          & $py scripts/check_environment.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $py examples/compare.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (!(Test-Path outputs/timing/review/index.html)) { throw 'Missing comparison' }

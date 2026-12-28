@@ -19,11 +19,13 @@ PNG, JPEG, WebP 단일 이미지와 같은 크기의 정렬된 이미지 폴더,
 
 ## 3초 예제 실행
 
-아래 $scene에는 3초 영상 경로를 넣는다. 동봉한 시험 영상 gate.mp4에서 LOCK은 1초다. 다른 장면에는 [큐와 상태](audio_cue_sheet.md)를 새로 맞춘다. 시안 비교는 같은 영상을 공유한다.
+아래 $scene에는 3초 영상 경로를 넣는다. 아래 명령으로 생성한 도형 영상의 접촉 기준은 1초다. 다른 장면에는 [큐와 상태](audio_cue_sheet.md)를 새로 맞춘다. 시안 비교는 같은 영상을 공유한다.
 
 ```powershell
-$scene = 'gate.mp4'
+python examples/scene.py
+$scene = 'outputs/gate.mp4'
 $d = 'outputs/docking'
+New-Item -ItemType Directory -Force outputs | Out-Null
 Copy-Item examples/picture $d -Recurse
 Copy-Item examples/design/signals "$d/signals" -Recurse
 python scripts/video.py cues --input $scene --cue-sheet "$d/dock.cues.json" --states "$d/state.csv" --output "$d/scene.mix.json"

@@ -6,6 +6,47 @@ __pycache__/
 
 # Local configuration
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+.venv-*/
+venv/
+.mypy_cache/
+.ruff_cache/
+.coverage*
+build/
+dist/
+*.egg-info/
+*.log
+*.sqlite*
+*.db*
+*.zip
+assets/
+*.wav
+*.flac
+*.aif*
+*.ogg
+*.opus
+*.mp3
+*.m4a
+*.mov
+*.mp4
+*.mkv
+*.webm
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.7z
+*.dll
+*.exe
+*.pyd
+.DS_Store
+Thumbs.db
 
 # Local asset catalog, sidecars and journals
 *.sqlite
@@ -25,3 +66,24 @@ temp/
 # IDE
 .vscode/
 .idea/
+
+# Local recipe exports
+examples/**/render-*/
+examples/**/take-*/
+examples/**/virtual/
+**/provenance.json
+*.bak
+*.sql
+*.rar
+*.tar
+*.gz
+*.bmp
+*.tiff
+*.tif
+*.aac
+*.wma
+*.avi
+*.mxf
+*.m4v
+*.w64
+*.caf
