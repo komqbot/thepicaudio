@@ -174,3 +174,19 @@ FFmpeg 실행, 임시 48 kHz float WAV의 샘플 일치 및 -6 dB Gain을 검사
 한 줄의 JSON을 stdout에 출력합니다. 실패는 stderr에 기록하고 다음 파일을
 계속 처리합니다. 종료 코드 0은 전체 성공, 1은 일부 또는 전체 실패, 2는 인자 오류입니다.
 지표 정의와 한계는 [분석 문서](references/audio_analysis.md)를 참조하세요.
+# Visual context and sound to picture
+
+Activate the existing virtual environment and run from the repository root.
+
+```powershell
+python scripts/video.py inspect --input scene.mp4
+python scripts/video.py contact-sheet --input scene.mp4 --interval 0.5
+python scripts/video.py mux --video scene.mp4 --audio master.wav
+python scripts/video.py compare --video scene.mp4 --audio a.wav b.wav c.wav --match --blind --output outputs/review
+Start-Process outputs/review/index.html
+```
+
+Review [visible events](references/visual_sound_design.md), align the
+[example cue sheet](references/audio_cue_sheet.md) with capture logs and
+follow the [render and review guide](references/sound_to_picture.md).
+Use new output folders and duration-matched WAVs. Keep the MP4s beside the HTML.

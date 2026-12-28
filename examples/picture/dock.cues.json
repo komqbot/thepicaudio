@@ -1,0 +1,121 @@
+{
+  "schema_version": "picture-1.0",
+  "sample_rate_hz": 48000,
+  "channels": 2,
+  "duration_s": 3,
+  "seed": 405,
+  "brief": {
+    "object_identity": "Docking carriage",
+    "visual_style": "Diagnostic capture; no game footage",
+    "material": "unknown",
+    "apparent_scale": "relative to bay only",
+    "motion": "approach, contact, hold",
+    "camera": "fixed side view",
+    "environment": "test rig",
+    "visible_mechanisms": [
+      "moving block",
+      "marker"
+    ],
+    "gameplay_context": "identify latch closure",
+    "event_timing": "verified fixture at 1 s",
+    "uncertainties": [
+      "drive, mass, real world distance"
+    ],
+    "assumptions": [
+      "operator at panel"
+    ]
+  },
+  "sources": {
+    "motor": {
+      "type": "synthesis",
+      "path": "signals/flow.json"
+    },
+    "contact": {
+      "type": "synthesis",
+      "path": "signals/contact.json"
+    }
+  },
+  "cues": [
+    {
+      "id": "drive",
+      "event": "Carriage advances",
+      "start_s": 0,
+      "end_s": 1.18,
+      "sync_s": 0,
+      "category": "continuous",
+      "intensity": 0.5,
+      "perspective": "Fixed observation point",
+      "criteria": "Filtered air texture without warning-like pulses",
+      "confidence": 0.65,
+      "notes": "Movement visible; motor mechanism is an assumption.",
+      "layers": [
+        {
+          "role": "Operator load",
+          "source": "motor",
+          "fade_out_s": 0.1,
+          "automation": {
+            "gain_db": {
+              "field": "throttle",
+              "input": [
+                0,
+                1
+              ],
+              "output": [
+                -40,
+                -4
+              ],
+              "interpolation": "linear"
+            },
+            "pan": {
+              "field": "distance_m",
+              "input": [
+                1,
+                6
+              ],
+              "output": [
+                0,
+                -0.6
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "latch",
+      "event": "Contact indicator changes",
+      "category": "impact",
+      "start_s": 0.95,
+      "end_s": 1.2,
+      "sync_s": 1,
+      "marker": "LOCK",
+      "intensity": 0.8,
+      "perspective": "Panel",
+      "criteria": "Short touch with defined leading attack",
+      "confidence": 1,
+      "notes": "Time from capture; do not infer material.",
+      "layers": [
+        {
+          "role": "Surface confirmation",
+          "source": "contact",
+          "anchor_s": 0.001,
+          "gain_db": 1
+        }
+      ]
+    }
+  ],
+  "master": {},
+  "export": {
+    "output": "take-lock/master.wav",
+    "format": {
+      "container": "WAV",
+      "subtype": "FLOAT"
+    }
+  },
+  "validation": {
+    "max_peak": 0.9,
+    "frames": 144000,
+    "channels": 2,
+    "sample_rate_hz": 48000
+  }
+}

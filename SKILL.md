@@ -26,6 +26,15 @@ through reproducible, script-based audio processing.
 
 ## Sound design workflow
 
+When pictures are supplied, start with [visual context](references/visual_sound_design.md).
+Inspect media, open the contact sheet and examine original-size frames on
+both sides of key events. Record observations, assumptions and uncertainty
+separately. Prefer aligned state logs for state timing. For stills document
+assumed timing. Compile the [cue sheet](references/audio_cue_sheet.md) with
+scripts/video.py cues, dry-run and render through mix.py. Verify decoded
+timing, then [compare in context](references/sound_to_picture.md). Preserve
+masters, request time-stamped feedback and revise one variable at a time.
+
 Use the user's language. Keep detail proportional to risk. For one small UI sound,
 put the event, constraint, role and listening question in the reply. For a loop,
 stateful sound, shared asset or rejected direction use a written brief, timeline,
@@ -87,6 +96,8 @@ Before processing, run `.venv\Scripts\python.exe scripts/check_environment.py`
 and resolve any nonzero exit. Locate FFmpeg via `imageio_ffmpeg.get_ffmpeg_exe()`.
 
 ## Tool entry points
+
+- `python scripts/video.py --help` — visual inspection, cue compilation, previews and local A/B/C reports.
 
 From the repository root, use the venv Python above. Verify availability first.
 Use absolute or root-relative script paths and the correct local working folder.

@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' file:; img-src 'self' file: data:; connect-src 'none'">
+<title>장면 청취 비교 · ThePicAudio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#11161a;color:#e9eff0;font:15px/1.55 system-ui,"Malgun Gothic",sans-serif}
+main{max-width:1140px;margin:auto;padding:20px}header,nav,.row{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+header{justify-content:space-between}h1{font-size:21px;margin:0}h2{font-size:17px;margin:0 0 13px}
+header,nav{margin-bottom:15px}.grid{display:grid;grid-template-columns:minmax(0,1fr) 325px;gap:20px}
+aside,section{min-width:0}video{display:block;width:100%;max-height:58vh;background:#000;border-radius:6px}
+button,select,textarea,input{font:inherit;background:#232d33;color:inherit;border:1px solid #49585f;border-radius:5px;padding:7px 11px}
+button,a{cursor:pointer}button:hover,select:hover{border-color:#97dbd0}button[aria-pressed=true],.primary{background:#9ce2d2;color:#102621;font-weight:bold}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #fac881}
+small,p,.muted{color:#b7c4c7;font-size:13px}#time{font-family:monospace;color:#f2cf87;margin-left:auto}
+.panel{padding:16px;background:#192126;border:1px solid #334046;border-radius:8px}
+.row{margin:12px 0}input[type=number]{width:6em}input[type=range],input[type=checkbox]{accent-color:#90e1cc}
+textarea{resize:vertical;min-height:99px;width:100%}#marks{position:relative;height:32px;margin:15px 0;border-bottom:1px solid #53646b}
+#marks button{position:absolute;transform:translateX(-40%);bottom:0;padding:0 5px;min-width:23px;font:13px/1.7 monospace}
+#clock{position:absolute;background:#f5c67b;width:2px;height:100%;pointer-events:none}#events button{width:100%;text-align:left;margin-bottom:7px;overflow-wrap:anywhere}
+#events{max-height:230px;overflow:auto}#events .hot{border-color:#f2cf87}a{color:#9ce2d2;margin-right:13px;overflow-wrap:anywhere}
+select{max-width:100%}label{display:block}.rating{display:grid;grid-template-columns:1fr auto;gap:7px;align-items:center}
+summary{cursor:pointer}#state{min-height:1.6em}#links{margin-top:12px}#notesList{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:840px){.grid{grid-template-columns:1fr}main{padding:13px}}
+</style></head><body>
+<main><header><h1>장면과 소리 비교</h1><small id="condition"></small></header>
+<div class="grid"><section>
+<nav id="tabs" aria-label="비교 버전"></nav>
+<video id="player" controls preload="auto" playsinline></video>
+<div class="row"><button id="toggle">재생 / 일시정지</button><button id="back">−0.25초</button><button id="forward">+0.25초</button><output id="time"></output></div>
+<div class="row"><label>시작 <input id="in" type="number" step=".001" min="0"></label><label>끝 <input id="out" type="number" step=".001" min="0"></label>
+<button id="setIn">IN</button><button id="setOut">OUT</button><label><input id="loop" type="checkbox"> 구간 반복</label></div>
+<small id="state" role="status"></small>
+<div id="marks"><i id="clock"></i></div>
+<h2>사건과 동기점</h2><div id="events"></div>
+<details id="delivery"><summary>제작 정보와 WAV · 스템</summary>
+<p>파일은 원래 마스터 레벨과 전체 길이입니다. 미리보기의 보정과 구간 자르기가 적용되지 않습니다.</p><div id="links"></div></details>
+<p>기본 재생기에서 음량을 설정하고 버전을 바꿔 보세요. 브라우저의 전환과 반복에는 짧은 공백이 생길 수 있습니다. 점프 시점은 장치 출력 지연을 포함하지 않습니다.</p>
+</section>
+<aside class="panel"><h2 id="heading">청취 기록</h2>
+<p>먼저 무엇이 일어났는지, 어느 순간 조작과 어긋났는지 적어 주세요. 1은 낮음, 5는 높음입니다. 피로도는 높을수록 더 피곤합니다.</p>
+<div id="ratings" class="rating"></div>
+<label>장면 · 장치 · 재생 조건<textarea id="scene" placeholder="조종석, 헤드폰, 경보와 함께" rows="2"></textarea></label>
+<label>이 버전의 메모<textarea id="memo" placeholder="느낀 점, 유지할 점, 한 가지 수정" rows="4"></textarea></label>
+<button id="stamp">현재 시점 기록</button>
+<div class="row"><label>선호 <select id="prefer"><option value="">보류</option><option>차이 없음</option><option>모두 부적합</option></select></label></div>
+<label>공통 의견<textarea id="summary" rows="2"></textarea></label>
+<div class="row"><button class="primary" id="save">평가 JSON 저장</button><label>기록 열기<input id="restore" type="file" accept=".json" style="display:block;width:100%"></label></div>
+<small id="saved"></small></aside></div>
+</main>
+<script>
+"use strict";
+const model=/*SCENE_DATA*/;
+const el=id=>document.getElementById(id);
+const video=el("player"), duration=model.duration;
+const questions={fit:"장면 적합성",identity:"대상 구별",timing:"동기화",feedback:"조작 반응",balance:"믹스 균형",fatigue:"반복 피로도"};
+const make=(tag,parent,value)=>{
+  const node=document.createElement(tag);
+  node.textContent=value;
+  parent.append(node);
+  return node;
+};
+const precision=t=>Number(t).toFixed(3);
+let current=model.variants[0], switching=false, wantedTime=0, wasPlaying=false;
+let feedback={report_id:model.id,scene:"",preferred:"",summary:"",ratings:{},switches:[],mode:model.mode,metric:model.metric};
+const storageKey="picture-review-"+model.id;
+const labels={};
+el("condition").textContent=(model.blind?"블라인드 · ":"")+(model.mode==="mix"?"기존음과 믹스":"효과음 교체")+" · "+(model.metric||"음량 보정 꺼짐")+" · "+precision(model.start)+"초부터";
+el("in").value=0;el("out").value=duration;
+if(model.blind) el("delivery").hidden=true;
+for(const [id,text] of Object.entries(questions)){
+  const label=make("label",el("ratings"),text);
+  label.htmlFor=id;
+  const box=make("select",el("ratings"),"");
+  box.id=id;
+  box.add(new Option("미평가",""));
+  for(let i=1;i<=5;i++) box.add(new Option(i,i));
+}
+function remember(){
+  const values={memo:el("memo").value};
+  for(const key of Object.keys(questions)) values[key]=el(key).value?Number(el(key).value):null;
+  feedback.ratings[current.id]=values;
+  feedback.scene=el("scene").value;
+  feedback.preferred=el("prefer").value;
+  feedback.summary=el("summary").value;
+  feedback.region=[Number(el("in").value),Number(el("out").value)];
+  feedback.loop=el("loop").checked;
+  feedback.volume=video.volume;
+  feedback.playback_rate=video.playbackRate;
+  try{localStorage.setItem(storageKey,JSON.stringify(feedback)); el("saved").textContent="이 브라우저에 임시 저장됨 · 전달용 JSON도 저장하세요."}
+  catch{el("saved").textContent="이 장치에서는 JSON 저장을 이용하세요."}
+}
+function recall(){
+  const record=feedback.ratings[current.id]||{};
+  el("memo").value=record.memo||"";
+  for(const key of Object.keys(questions)) el(key).value=record[key]||"";
+  el("scene").value=feedback.scene||"";
+  el("prefer").value=feedback.preferred||"";
+  el("summary").value=feedback.summary||"";
+  if(feedback.region) [el("in").value,el("out").value]=feedback.region;
+  el("loop").checked=!!feedback.loop;
+}
+function range(){
+  const lo=Number(el("in").value),hi=Number(el("out").value);
+  return (lo>=0 && hi<=duration+.00001 && hi-lo>=.04)?[lo,hi]:null;
+}
+function seek(t){
+  wantedTime=Math.min(Math.max(t,0),duration);
+  if(!switching) video.currentTime=wantedTime;
+}
+function play(){
+  video.play().catch(()=>{el("state").textContent="재생을 직접 눌러 주세요.";});
+}
+function choose(item){
+  if(current===item && video.getAttribute("src")) return;
+  if(!switching){
+    wantedTime=video.currentTime;
+    wasPlaying=!video.paused;
+  }
+  remember();
+  const from=current.id;
+  current=item;
+  recall();
+  switching=true;
+  video.pause();
+  for(const k of Object.keys(labels)) labels[k].setAttribute("aria-pressed",String(k===item.id));
+  el("heading").textContent=labels[item.id].textContent+" 평가";
+  el("state").textContent="전환 중…";
+  el("links").replaceChildren();
+  if(!model.blind){
+    make("p",el("links"),item.method);
+    for(const file of item.files){
+      const a=make("a",el("links"),file);
+      a.href=item.id+"/"+encodeURIComponent(file);
+      a.download=file;
+    }
+    const a=make("a",el("links"),"MP4");
+    a.href=item.file;
+  }
+  video.onloadedmetadata=()=>{
+    if(item!==current) return;
+    const target=Math.min(wantedTime,video.duration);
+    const entry={from,to:item.id,target_s:target};
+    const finish=()=>{
+      if(item!==current) return;
+      switching=false;
+      const error=1000*(video.currentTime-target);
+      el("state").textContent="목표 "+precision(target)+"초 · 탐색 차이 "+error.toFixed(2)+" ms";
+      entry.seek_error_ms=error;
+      feedback.switches.push(entry);
+      if(feedback.switches.length>100) feedback.switches.shift();
+      if(wasPlaying) play();
+      remember();
+    };
+    if(video.requestVideoFrameCallback){
+      video.requestVideoFrameCallback((_,frame)=>{
+        if(item!==current) return;
+        if(!video.seeking && Math.abs(frame.mediaTime-target)<.25){
+          entry.presented_s=frame.mediaTime;
+          entry.frame_delta_ms=1000*(frame.mediaTime-target);
+          remember();
+        }
+      });
+    }
+    if(target>0){video.onseeked=()=>{video.onseeked=null;finish();}; video.currentTime=target;}
+    else finish();
+  };
+  video.src=item.file;
+  video.load();
+}
+for(const v of model.variants){
+  const title=v.id==="original"?v.name:(model.blind?v.id:v.id+" · "+v.name);
+  const button=make("button",el("tabs"),title);
+  labels[v.id]=button;
+  button.onclick=()=>choose(v);
+  if(v.id!=="original") el("prefer").add(new Option(v.id,v.id));
+}
+for(const [i,c] of model.cues.entries()){
+  const mark=make("button",el("marks"),String(i+1));
+  mark.style.left=(100*c.time/duration)+"%";
+  mark.title=c.event;
+  const line=make("button",el("events"),precision(c.time)+"s · "+c.event);
+  line.title=c.category+" / "+c.notes;
+  line.onclick=mark.onclick=()=>seek(c.time);
+  c.node=line;
+}
+if(!model.cues.length) make("p",el("events"),"표시할 동기점이 없습니다.");
+function tick(){
+  const t=video.currentTime;
+  el("time").textContent=precision(t)+" / "+precision(duration)+" s";
+  el("clock").style.left=(100*t/duration)+"%";
+  for(const c of model.cues) c.node.classList.toggle("hot",Math.abs(t-c.time)<.1);
+  if(!switching && el("loop").checked && !video.seeking){
+    const r=range();
+    if(!r){el("state").textContent="반복 시작·끝을 확인하세요 (40 ms 이상)."; el("loop").checked=false;}
+    else if((!video.paused || video.ended) && (t>=r[1] || t<r[0]-.002)){
+      const resume=video.ended;
+      seek(r[0]); if(resume) play();
+    }
+  }
+  requestAnimationFrame(tick);
+}
+el("toggle").onclick=()=>{if(video.paused) play();else video.pause();};
+el("back").onclick=()=>seek(video.currentTime-.25);
+el("forward").onclick=()=>seek(video.currentTime+.25);
+el("setIn").onclick=()=>{el("in").value=precision(video.currentTime);remember();};
+el("setOut").onclick=()=>{el("out").value=precision(video.currentTime);remember();};
+el("stamp").onclick=()=>{
+  el("memo").value+="\n@"+precision(video.currentTime+model.start)+"s ";
+  el("memo").focus();remember();
+};
+for(const field of document.querySelectorAll("select,textarea,input:not([type=file])")) field.oninput=remember;
+el("save").onclick=()=>{
+  remember();
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(feedback,null,2)],{type:"application/json"}));
+  a.download="feedback-"+model.id+".json";
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+el("restore").onchange=async e=>{
+  try{
+    const file=e.target.files[0];
+    if(file.size>1000000) throw Error();
+    const data=JSON.parse(await file.text());
+    if(data.report_id!==model.id || !data.ratings || !Array.isArray(data.switches)) throw Error();
+    feedback=data;recall();remember();
+  }catch{el("saved").textContent="이 보고서에 맞는 평가 JSON을 선택하세요.";}
+};
+video.onerror=()=>{switching=false;el("state").textContent="MP4를 열 수 없습니다. 파일 위치와 H.264/AAC 지원을 확인하세요.";};
+try{
+  const old=JSON.parse(localStorage.getItem(storageKey));
+  if(old && old.report_id===model.id && old.ratings && Array.isArray(old.switches)) feedback=old;
+}catch{}
+recall();
+choose(current);
+tick();
+</script></body></html>
