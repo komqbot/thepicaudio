@@ -1,0 +1,77 @@
+{
+  "schema_version": "synthesis-1.0",
+  "duration_s": 0.6,
+  "sample_rate_hz": 48000,
+  "channels": 1,
+  "seed": 712,
+  "combine": "sum",
+  "layers": [
+    {
+      "generator": "white_noise",
+      "params": {
+        "amplitude": 0.105
+      },
+      "envelope": {
+        "points": [
+          [
+            0,
+            1
+          ],
+          [
+            0.04,
+            0.07
+          ],
+          [
+            0.38,
+            0.0001
+          ]
+        ],
+        "interpolation": "exponential"
+      }
+    },
+    {
+      "generator": "linear_sweep",
+      "params": {
+        "amplitude": 0.3,
+        "start_hz": 150,
+        "end_hz": 38
+      },
+      "envelope": {
+        "adsr": {
+          "attack_s": 0.001,
+          "decay_s": 0.12,
+          "sustain": 0.1,
+          "release_s": 0.45
+        }
+      }
+    }
+  ],
+  "operations": [
+    {
+      "op": "low_pass",
+      "params": {
+        "cutoff_hz": 2200
+      }
+    },
+    {
+      "op": "fade_out"
+    },
+    {
+      "op": "peak_normalize",
+      "params": {
+        "target_dbfs": -4
+      }
+    }
+  ],
+  "format": {
+    "container": "WAV",
+    "subtype": "FLOAT"
+  },
+  "output": "render-impact/impact.wav",
+  "validation": {
+    "max_peak": 0.64,
+    "frames": 28800,
+    "channels": 1,
+    "sample_rate_hz": 48000
+  }
+}

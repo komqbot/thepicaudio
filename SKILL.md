@@ -58,6 +58,22 @@ and resolve any nonzero exit. Locate FFmpeg via `imageio_ffmpeg.get_ffmpeg_exe()
 
 ## Output Requirements
 
+### Synthesis workflow
+
+1. For a new sound without source audio, check the environment, then use
+   `.venv\Scripts\python.exe scripts/synthesize.py --list-generators`
+   and `--describe-generator sine` for each intended generator. Inspect
+   `scripts/process.py --list-operations` and `--describe-operation gain` for DSP.
+2. Select a [synthesis technique](references/sound_synthesis.md). Adapt an
+   [example](examples/synthesis) using the [JSON contract](references/synthesis_recipe.md).
+   Set a seed, duration, channels, rate, envelopes, safe peak limit and new output directory.
+3. Run `.venv\Scripts\python.exe scripts/synthesize.py --recipe outputs/confirm.json --dry-run`
+   with the intended path. Review exit status, layer peaks, warnings and analysis.
+   Resolve errors and render without `--dry-run`.
+4. Verify provenance.json, WAV hash, duration, channels, rate, RMS, spectrum, DC,
+   sample and true peak. Record seed and environment. Distinguish technical checks
+   from listening. Use a fresh output folder for every revision.
+
 ### Recipe workflow
 
 1. Check the environment and inspect source metadata, licensing and analysis.

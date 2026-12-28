@@ -1,0 +1,111 @@
+{
+  "schema_version": "synthesis-1.0",
+  "duration_s": 2,
+  "sample_rate_hz": 48000,
+  "channels": 1,
+  "seed": 712,
+  "combine": "sum",
+  "layers": [
+    {
+      "generator": "pulse",
+      "params": {
+        "amplitude": 0.25,
+        "frequency_hz": {
+          "points": [
+            [
+              0,
+              105
+            ],
+            [
+              2,
+              680
+            ]
+          ],
+          "interpolation": "exponential"
+        },
+        "width": {
+          "points": [
+            [
+              0,
+              0.5
+            ],
+            [
+              2,
+              0.17
+            ]
+          ],
+          "interpolation": "smooth"
+        }
+      },
+      "envelope": {
+        "adsr": {
+          "attack_s": 0.2,
+          "decay_s": 0.2,
+          "sustain": 0.8,
+          "release_s": 0.1
+        }
+      },
+      "modulation": {
+        "mode": "am",
+        "depth": {
+          "points": [
+            [
+              0,
+              0.1
+            ],
+            [
+              2,
+              0.9
+            ]
+          ],
+          "interpolation": "linear"
+        },
+        "rate_hz": {
+          "points": [
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              25
+            ]
+          ],
+          "interpolation": "linear"
+        }
+      }
+    }
+  ],
+  "operations": [
+    {
+      "op": "high_pass",
+      "params": {"cutoff_hz": 50}
+    },
+    {
+      "op": "low_pass",
+      "params": {
+        "cutoff_hz": 3600
+      }
+    },
+    {
+      "op": "fade_out"
+    },
+    {
+      "op": "peak_normalize",
+      "params": {
+        "target_dbfs": -4
+      }
+    }
+  ],
+  "format": {
+    "container": "WAV",
+    "subtype": "FLOAT"
+  },
+  "output": "render-energy-charge/energy-charge.wav",
+  "validation": {
+    "max_peak": 0.64,
+    "frames": 96000,
+    "channels": 1,
+    "sample_rate_hz": 48000
+  }
+}

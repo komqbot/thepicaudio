@@ -1,5 +1,34 @@
 # ThePicAudio
 
+## 원본 파일 없이 사운드 합성하기
+
+환경을 설치한 뒤 저장소 루트의 PowerShell에서 실행합니다. 아래 예제는
+레이어 2개로 짧은 UI 확인음을 만들고 WAV와 제작 기록을 새 폴더에 저장합니다.
+
+```powershell
+.\.venv\Scripts\python.exe scripts/check_environment.py
+.\.venv\Scripts\python.exe scripts/synthesize.py --list-generators
+.\.venv\Scripts\python.exe scripts/synthesize.py --describe-generator sine
+New-Item -ItemType Directory -Force outputs
+if (!(Test-Path outputs/confirm.json)) { Copy-Item examples/synthesis/ui-confirm.json outputs/confirm.json }
+.\.venv\Scripts\python.exe scripts/synthesize.py --recipe outputs/confirm.json --dry-run
+.\.venv\Scripts\python.exe scripts/synthesize.py --recipe outputs/confirm.json
+```
+
+dry-run의 validation, warnings, analysis.metrics를 확인한 뒤 실제로 실행하세요.
+output은 레시피 폴더 기준입니다. 기존 폴더가 있으면 새 이름을 지정하세요.
+파라미터 탐색은 [레시피 규칙](references/synthesis_recipe.md)과
+[파형·변조·에일리어싱](references/sound_synthesis.md)을 참고하세요.
+
+|[예제](examples/synthesis)|확인할 설정|
+|---|---|
+|[UI 확인음](examples/synthesis/ui-confirm.json)|두 사인파의 가산 합성과 ADSR|
+|[에너지 충전](examples/synthesis/energy-charge.json)|펄스 폭·주파수와 AM 속도 변화|
+|[기계 엔진 험](examples/synthesis/engine-hum.json)|유니슨, FM, 저역 필터|
+|[전원 하강](examples/synthesis/power-down.json)|지수 스윕, PM, 딜레이|
+|[바람](examples/synthesis/wind.json)|핑크 노이즈, 다중 구간 곡선, 스테레오 코러스|
+|[충격음](examples/synthesis/impact.json)|백색잡음과 저주파 스윕의 합|
+
 ## JSON 레시피로 오디오 가공하기
 
 아래 명령은 환경 설치 후 저장소 루트의 PowerShell에서 실행합니다.

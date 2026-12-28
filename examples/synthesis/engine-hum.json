@@ -1,0 +1,71 @@
+{
+  "schema_version": "synthesis-1.0",
+  "duration_s": 2.5,
+  "sample_rate_hz": 48000,
+  "channels": 1,
+  "seed": 712,
+  "combine": "sum",
+  "layers": [
+    {
+      "generator": "sawtooth",
+      "params": {
+        "amplitude": 0.45,
+        "frequency_hz": 85,
+        "voices": 3,
+        "detune_cents": 7
+      },
+      "envelope": {
+        "adsr": {
+          "attack_s": 0.1,
+          "decay_s": 0.1,
+          "sustain": 0.9,
+          "release_s": 0.14
+        }
+      },
+      "modulation": {
+        "mode": "fm",
+        "rate_hz": 12,
+        "depth": 3
+      }
+    },
+    {
+      "generator": "brown_noise",
+      "params": {
+        "amplitude": 0.054
+      },
+      "envelope": {
+        "adsr": {
+          "attack_s": 0.1,
+          "decay_s": 0.1,
+          "sustain": 0.8,
+          "release_s": 0.15
+        }
+      }
+    }
+  ],
+  "operations": [
+    {
+      "op": "low_pass",
+      "params": {
+        "cutoff_hz": 520
+      }
+    },
+    {
+      "op": "peak_normalize",
+      "params": {
+        "target_dbfs": -4
+      }
+    }
+  ],
+  "format": {
+    "container": "WAV",
+    "subtype": "FLOAT"
+  },
+  "output": "render-engine-hum/engine-hum.wav",
+  "validation": {
+    "max_peak": 0.64,
+    "frames": 120000,
+    "channels": 1,
+    "sample_rate_hz": 48000
+  }
+}

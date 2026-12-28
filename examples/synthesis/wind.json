@@ -1,0 +1,82 @@
+{
+  "schema_version": "synthesis-1.0",
+  "duration_s": 4,
+  "sample_rate_hz": 48000,
+  "channels": 2,
+  "seed": 712,
+  "combine": "sum",
+  "layers": [
+    {
+      "generator": "pink_noise",
+      "params": {
+        "amplitude": 0.15
+      },
+      "envelope": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0.6,
+            0.7
+          ],
+          [
+            1.8,
+            0.25
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            0
+          ]
+        ],
+        "interpolation": "smooth"
+      }
+    }
+  ],
+  "operations": [
+    {
+      "op": "high_pass",
+      "params": {
+        "cutoff_hz": 110
+      }
+    },
+    {
+      "op": "low_pass",
+      "params": {
+        "cutoff_hz": 1250
+      }
+    },
+    {
+      "op": "chorus",
+      "params": {
+        "rate_hz": 0.27,
+        "mix": 0.25
+      }
+    },
+    {
+      "op": "fade_out"
+    },
+    {
+      "op": "peak_normalize",
+      "params": {
+        "target_dbfs": -4
+      }
+    }
+  ],
+  "format": {
+    "container": "WAV",
+    "subtype": "FLOAT"
+  },
+  "output": "render-wind/wind.wav",
+  "validation": {
+    "max_peak": 0.64,
+    "frames": 192000,
+    "channels": 2,
+    "sample_rate_hz": 48000
+  }
+}

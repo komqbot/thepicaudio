@@ -1,0 +1,59 @@
+{
+  "schema_version": "synthesis-1.0",
+  "duration_s": 0.18,
+  "sample_rate_hz": 48000,
+  "channels": 1,
+  "seed": 712,
+  "combine": "sum",
+  "layers": [
+    {
+      "generator": "sine",
+      "params": {
+        "frequency_hz": 960,
+        "amplitude": 0.75
+      },
+      "envelope": {
+        "adsr": {
+          "attack_s": 0.004,
+          "decay_s": 0.05,
+          "sustain": 0.35,
+          "release_s": 0.095
+        }
+      }
+    },
+    {
+      "generator": "sine",
+      "params": {
+        "frequency_hz": 1920,
+        "amplitude": 0.135
+      },
+      "envelope": {
+        "adsr": {
+          "attack_s": 0.002,
+          "decay_s": 0.04,
+          "sustain": 0.1,
+          "release_s": 0.08
+        }
+      }
+    }
+  ],
+  "operations": [
+    {
+      "op": "peak_normalize",
+      "params": {
+        "target_dbfs": -4
+      }
+    }
+  ],
+  "format": {
+    "container": "WAV",
+    "subtype": "FLOAT"
+  },
+  "output": "render-ui-confirm/ui-confirm.wav",
+  "validation": {
+    "max_peak": 0.64,
+    "frames": 8640,
+    "channels": 1,
+    "sample_rate_hz": 48000
+  }
+}

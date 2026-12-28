@@ -74,6 +74,10 @@ def spectrum(x, rate):
 
 def analyze(path):
     x, rate, source = read_audio(path)
+    return analyze_samples(x, rate, source)
+
+
+def analyze_samples(x, rate, source):
     warnings = []
     n, channels = x.shape
     peak = float(np.max(np.abs(x)))

@@ -65,13 +65,17 @@ def validate(root, recipe):
         elif type(v) is not int or v < 1:
             raise ValueError(f"Invalid {key}")
     src = local(root, recipe["input"])
-    dest = local(root, recipe["output"])
+    return src, output_path(root, recipe["output"])
+
+
+def output_path(root, name):
+    dest = local(root, name)
     if (dest.suffix.lower() != ".wav" or dest.exists() or dest.parent.exists()
-            or dest.name.lower() != Path(recipe["output"]).name.lower()):
+            or dest.name.lower() != Path(name).name.lower()):
         raise ValueError("Output must be a WAV inside a new directory")
     if not dest.parent.parent.is_dir():
         raise ValueError("Missing output parent directory")
-    return src, dest
+    return dest
 
 
 def versions():
@@ -154,9 +158,13 @@ def run(filename, dry=False, plots=False, log=None):
         log["validation"]["wav_round_trip"] = True
         log.update(before=before, after=after, delta=delta, output_sha256=digest(wav),
                    output=str(dest))
-        with (folder / "provenance.json").open("x", encoding="utf8") as stream:
-            json.dump(log, stream, allow_nan=False, indent=2)
-        if dest.parent.exists():
-            raise FileExistsError(dest.parent)
-        folder.rename(dest.parent)
+        publish(folder, dest, log)
     return log
+
+
+def publish(folder, dest, log):
+    with (folder / "provenance.json").open("x", encoding="utf8") as stream:
+        json.dump(log, stream, allow_nan=False, indent=2)
+    if dest.parent.exists():
+        raise FileExistsError(dest.parent)
+    folder.rename(dest.parent)
