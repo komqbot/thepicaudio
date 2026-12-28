@@ -58,6 +58,21 @@ and resolve any nonzero exit. Locate FFmpeg via `imageio_ffmpeg.get_ffmpeg_exe()
 
 ## Output Requirements
 
+### Recipe workflow
+
+1. Check the environment and inspect source metadata, licensing and analysis.
+2. Run `.venv\Scripts\python.exe scripts/process.py --list-operations` and
+   `--describe-operation pitch_shift` (substitute each intended operation).
+   Check [operation conditions](references/audio_processing.md).
+3. Write a [versioned recipe](references/audio_recipe.md) near the source.
+   Use relative paths, a fresh output folder and explicit validation limits.
+4. Run `.venv\Scripts\python.exe scripts/process.py --recipe workspace/recipe.json --dry-run`.
+   Check the exit status and JSON. Resolve errors before running without
+   `--dry-run`. Use `--plots` when visual comparison helps.
+5. Inspect provenance.json, including hashes, applied parameters, validation,
+   warnings, before/after and delta. Distinguish intermediate float peaks from
+   playback clipping risk. Preserve licensing records and review by ear.
+
 Run `.venv\Scripts\python.exe scripts/analyze.py input.wav --json-only` for
 one JSON line per successful input. Pass additional paths for batches.
 Use `--output outputs/analysis --plots` instead of `--json-only` for a saved

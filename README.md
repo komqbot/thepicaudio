@@ -1,5 +1,31 @@
 # ThePicAudio
 
+## JSON 레시피로 오디오 가공하기
+
+아래 명령은 환경 설치 후 저장소 루트의 PowerShell에서 실행합니다.
+먼저 연산 이름과 파라미터의 단위·범위·기본값을 조회하세요.
+
+```powershell
+.\.venv\Scripts\python.exe scripts/check_environment.py
+.\.venv\Scripts\python.exe scripts/process.py --list-operations
+.\.venv\Scripts\python.exe scripts/process.py --describe-operation pitch_shift
+```
+
+[예제](examples/normalize.json)를 workspace로 복사하고 해당 폴더에 20 ms 이상의
+무음이 아닌 input.wav를 준비합니다. 원본을 보존하고 input과 output을 편집해도 됩니다.
+
+```powershell
+New-Item -ItemType Directory -Force workspace
+if (!(Test-Path workspace/recipe.json)) { Copy-Item examples/normalize.json workspace/recipe.json }
+.\.venv\Scripts\python.exe scripts/process.py --recipe workspace/recipe.json --dry-run
+.\.venv\Scripts\python.exe scripts/process.py --recipe workspace/recipe.json --plots
+```
+
+dry-run이 성공하면 실제 실행에서 새 폴더에 FLOAT WAV와 provenance.json을
+저장합니다. --plots는 전후 그림을 추가합니다. 재실행 시 output의 폴더 이름을
+바꾸세요. [레시피 형식과 이력](references/audio_recipe.md) 및
+[34개 연산과 제약](references/audio_processing.md)을 확인하세요.
+
 게임과 엔진에 독립적인 오디오 제작 환경입니다. Windows x64용 CPython 3.12와
 인터넷 연결이 필요합니다. Python 3.12.16에서 검증했습니다.
 

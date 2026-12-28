@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "input": "input.wav",
+  "output": "review-01/processed.wav",
+  "format": {"container": "WAV", "subtype": "FLOAT"},
+  "seed": null,
+  "operations": [
+    {"op": "remove_dc_offset"},
+    {"op": "fade_in", "params": {"duration_s": 0.01}},
+    {"op": "fade_out", "params": {"duration_s": 0.02}},
+    {"op": "peak_normalize", "params": {"target_dbfs": -3}}
+  ],
+  "validation": {"max_peak": 0.71}
+}
