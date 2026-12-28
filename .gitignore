@@ -1,0 +1,18 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local configuration
+.env
+
+# Audio working directories
+workspace/
+sources/
+outputs/
+temp/
+
+# IDE
+.vscode/
+.idea/
