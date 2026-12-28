@@ -1,0 +1,141 @@
+{
+  "schema_version": "mix-1.0",
+  "metadata": {
+    "title": "engine-ambience",
+    "license": "Local synthesis examples"
+  },
+  "sample_rate_hz": 48000,
+  "channels": 2,
+  "duration": 240000,
+  "seed": 42,
+  "sources": {
+    "engine-hum": {
+      "type": "synthesis",
+      "path": "synthesis/engine-hum.json"
+    },
+    "wind": {
+      "type": "synthesis",
+      "path": "synthesis/wind.json"
+    }
+  },
+  "tracks": [
+    {
+      "id": "motor",
+      "name": "motor",
+      "clips": [
+        {
+          "source": "engine-hum",
+          "start": 0
+        },
+        {
+          "source": "engine-hum",
+          "start": 110400,
+          "crossfade": 9600
+        }
+      ],
+      "gain_db": {
+        "points": [
+          [
+            0,
+            -12
+          ],
+          [
+            2,
+            -4
+          ],
+          [
+            4.5,
+            -9
+          ]
+        ],
+        "interpolation": "smooth"
+      },
+      "output_bus": "machine"
+    },
+    {
+      "id": "air",
+      "name": "air",
+      "clips": [
+        {
+          "source": "wind",
+          "start": 0,
+          "duration": 120000,
+          "repeat": 2,
+          "fade_out": 16000
+        }
+      ],
+      "gain_db": -16,
+      "output_bus": "machine"
+    },
+    {
+      "id": "vibration",
+      "name": "vibration",
+      "clips": [
+        {
+          "source": "engine-hum",
+          "start": 0,
+          "pitch_semitones": -7,
+          "repeat": 2,
+          "fade_out": 16000
+        }
+      ],
+      "gain_db": -15,
+      "pan": 0.4,
+      "output_bus": "machine"
+    }
+  ],
+  "buses": [
+    {
+      "id": "machine",
+      "name": "machine",
+      "operations": [
+        {
+          "op": "low_pass",
+          "params": {
+            "cutoff_hz": 2200
+          }
+        }
+      ],
+      "output_bus": "body"
+    },
+    {
+      "id": "body",
+      "name": "body",
+      "operations": [
+        {
+          "op": "remove_dc_offset",
+          "params": {}
+        }
+      ]
+    }
+  ],
+  "master": {
+    "operations": [
+      {
+        "op": "fade_out",
+        "params": {
+          "duration_s": 0.1
+        }
+      },
+      {
+        "op": "peak_normalize",
+        "params": {
+          "target_dbfs": -5
+        }
+      }
+    ]
+  },
+  "export": {
+    "output": "take-engine-ambience/master.wav",
+    "format": {
+      "container": "WAV",
+      "subtype": "FLOAT"
+    }
+  },
+  "validation": {
+    "max_peak": 0.57,
+    "frames": 240000,
+    "sample_rate_hz": 48000,
+    "channels": 2
+  }
+}

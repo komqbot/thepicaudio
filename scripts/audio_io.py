@@ -55,5 +55,18 @@ def read_audio(filename, *, memory_only=False):
 
 
 def write_wav(path, samples, rate):
-    with open(path, "xb") as stream:
+    with open(path, "x+b") as stream:
         sf.write(stream, samples, rate, format="WAV", subtype="FLOAT")
+        # libsndfile adds a wall-clock timestamp to FLOAT WAV PEAK chunks.
+        # Walk RIFF headers only. Never search the sample payload for magic bytes.
+        stream.seek(12)
+        while header := stream.read(8):
+            chunk = header[:4]
+            length = int.from_bytes(header[4:], "little")
+            if chunk == b"data":
+                break
+            if chunk == b"PEAK" and length >= 8:
+                stream.seek(4, 1)
+                stream.write(bytes(4))
+                break
+            stream.seek(length + length % 2, 1)

@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "input": "synthesis/impact.json",
+  "output": "virtual/metal.wav",
+  "format": {
+    "container": "WAV",
+    "subtype": "FLOAT"
+  },
+  "operations": [
+    {
+      "op": "high_pass",
+      "params": {
+        "cutoff_hz": 480
+      }
+    },
+    {
+      "op": "gain",
+      "params": {
+        "db": -3
+      }
+    }
+  ],
+  "seed": null,
+  "validation": {}
+}

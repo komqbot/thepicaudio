@@ -1,0 +1,113 @@
+{
+  "schema_version": "mix-1.0",
+  "metadata": {
+    "title": "energy-activation",
+    "license": "Local synthesis examples"
+  },
+  "sample_rate_hz": 48000,
+  "channels": 2,
+  "duration": 124800,
+  "seed": 42,
+  "sources": {
+    "energy-charge": {
+      "type": "synthesis",
+      "path": "synthesis/energy-charge.json"
+    },
+    "ui-confirm": {
+      "type": "synthesis",
+      "path": "synthesis/ui-confirm.json"
+    }
+  },
+  "tracks": [
+    {
+      "id": "ramp",
+      "name": "ramp",
+      "clips": [
+        {
+          "source": "energy-charge",
+          "start": 0,
+          "fade_out": 4800
+        }
+      ],
+      "pan": {
+        "points": [
+          [
+            0,
+            -0.5
+          ],
+          [
+            1.9,
+            0.4
+          ]
+        ],
+        "interpolation": "smooth"
+      },
+      "sends": [
+        {
+          "bus": "echo",
+          "db": -10,
+          "mode": "post"
+        }
+      ]
+    },
+    {
+      "id": "lock",
+      "name": "lock",
+      "clips": [
+        {
+          "source": "ui-confirm",
+          "start": {
+            "seconds": 1.91
+          },
+          "pitch_semitones": -5
+        }
+      ],
+      "sends": [
+        {
+          "bus": "echo",
+          "db": -8,
+          "mode": "post"
+        }
+      ]
+    }
+  ],
+  "buses": [
+    {
+      "id": "echo",
+      "name": "echo",
+      "operations": [
+        {
+          "op": "delay",
+          "params": {
+            "delay_seconds": 0.085,
+            "mix": 1,
+            "feedback": 0.35
+          }
+        }
+      ]
+    }
+  ],
+  "master": {
+    "operations": [
+      {
+        "op": "peak_normalize",
+        "params": {
+          "target_dbfs": -5
+        }
+      }
+    ]
+  },
+  "export": {
+    "output": "take-energy-activation/master.wav",
+    "format": {
+      "container": "WAV",
+      "subtype": "FLOAT"
+    }
+  },
+  "validation": {
+    "max_peak": 0.57,
+    "frames": 124800,
+    "sample_rate_hz": 48000,
+    "channels": 2
+  }
+}

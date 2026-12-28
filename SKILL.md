@@ -58,6 +58,25 @@ and resolve any nonzero exit. Locate FFmpeg via `imageio_ffmpeg.get_ffmpeg_exe()
 
 ## Output Requirements
 
+### Multitrack workflow
+
+1. Run the environment check. Inspect local assets, licenses, hashes, source
+   channels and rates. For nested recipes review paths and effective seeds.
+2. Run `.venv\Scripts\python.exe scripts/mix.py --describe-schema`.
+   Inspect relevant `scripts/process.py --describe-operation gain` schemas.
+   Choose a [project](references/mix_project.md) and review
+   [routing and timing](references/multitrack_mixing.md).
+3. Set project frames, channels and rate, map sources, lay out clips, then
+   choose buses, send taps, gain and pan curves. Reserve silence for tails.
+   Set validation constraints and choose a fresh output folder.
+4. Run `.venv\Scripts\python.exe scripts/mix.py --project workspace/project.json --dry-run`.
+   Review status, dependencies, order, route peaks, master validation, true
+   peak, channel correlation, DC, clipping risk and warnings. Resolve errors.
+5. Run the same command without `--dry-run`, adding `--stems --plots` if needed.
+   Check provenance.json, file hashes and stem timing. Account for shared
+   effects and master processing when comparing sums. Preserve source rights
+   and listen in context before recommending a revision.
+
 ### Synthesis workflow
 
 1. For a new sound without source audio, check the environment, then use

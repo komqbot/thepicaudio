@@ -50,7 +50,7 @@ def resampled(x, sr, target):
     return signal.resample_poly(x, target // divisor, sr // divisor, axis=0)
 
 
-def process(x, sr, steps, history, resolve_ir=None):
+def process(x, sr, steps, history, resolve_ir=None, *, load_ir=None):
     if x.ndim != 2 or not len(x) or not 1 <= x.shape[1] <= 32 or not np.isfinite(x).all():
         raise ValueError("Invalid input samples")
     if type(sr) is not int or not 8000 <= sr <= 192000:
@@ -66,8 +66,11 @@ def process(x, sr, steps, history, resolve_ir=None):
             if name == "convolution":
                 if resolve_ir is None:
                     raise ValueError("Convolution requires an IR resolver")
-                impulse, ir_rate, record["ir_source"] = read_audio(
-                    resolve_ir(p["ir"], record), memory_only=True)
+                ir_path = resolve_ir(p["ir"], record)
+                if load_ir is None:
+                    impulse, ir_rate, record["ir_source"] = read_audio(ir_path, memory_only=True)
+                else:
+                    impulse, ir_rate, record["ir_source"] = load_ir(ir_path)
                 if not 8000 <= ir_rate <= 192000:
                     raise ValueError("IR rate outside 8000..192000 Hz")
                 if impulse.shape[1] not in (1, x.shape[1]):

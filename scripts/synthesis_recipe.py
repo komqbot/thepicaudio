@@ -71,11 +71,12 @@ def preflight(recipe):
     return round(duration * recipe["sample_rate_hz"]), recipe["sample_rate_hz"], channels
 
 
-def synthesize(recipe, log):
+def synthesize(recipe, log, *, work_budget=None):
     frames, rate, channels = preflight(recipe)
     time = np.arange(frames) / rate
     mix = np.zeros(frames)
-    budget = [48000000]
+    budget = [48000000 if work_budget is None else min(48000000, work_budget[0])]
+    initial_work = budget[0]
     log.update(layers=[], history=[], rng="PCG64", seed=recipe["seed"])
     for i, layer in enumerate(recipe["layers"]):
         try:
@@ -89,6 +90,8 @@ def synthesize(recipe, log):
             mix += y
         except Exception as exc:
             raise ValueError(f"Layer {i}: {exc}") from exc
+    if work_budget is not None:
+        work_budget[0] -= initial_work - budget[0]
     log["mix_peak"] = float(np.max(abs(mix)))
     x = np.repeat(mix.astype("float32")[:, None], channels, axis=1)
     for i, step in enumerate(recipe["operations"]):

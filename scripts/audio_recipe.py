@@ -45,7 +45,7 @@ def local(root, name):
     return path
 
 
-def validate(root, recipe):
+def validate(root, recipe, *, embedded=False):
     keys = {"schema_version", "input", "output", "operations", "format", "validation", "seed"}
     if not isinstance(recipe, dict) or set(recipe) != keys or recipe["schema_version"] != "1.0":
         raise ValueError("Expected exact recipe 1.0 fields")
@@ -65,6 +65,11 @@ def validate(root, recipe):
         elif type(v) is not int or v < 1:
             raise ValueError(f"Invalid {key}")
     src = local(root, recipe["input"])
+    if embedded:
+        target = local(root, recipe["output"])
+        if target.suffix.lower() != ".wav" or target == src:
+            raise ValueError("Invalid embedded output")
+        return src, target
     return src, output_path(root, recipe["output"])
 
 
@@ -76,6 +81,13 @@ def output_path(root, name):
     if not dest.parent.parent.is_dir():
         raise ValueError("Missing output parent directory")
     return dest
+
+
+def check_result(settings, actual, peak):
+    for key, value in settings.items():
+        passed = peak <= value if key == "max_peak" else actual[key] == value
+        if not passed:
+            raise ValueError(f"Output validation failed: {key}")
 
 
 def versions():
@@ -116,10 +128,7 @@ def run(filename, dry=False, plots=False, log=None):
     actual = dict(frames=len(y), channels=y.shape[1], sample_rate_hz=rate)
     log["validation"] = dict(**actual, peak=peak, nonfinite_samples=0,
                              over_fs_samples=int(np.count_nonzero(abs(y) > 1)))
-    for key, value in recipe["validation"].items():
-        passed = peak <= value if key == "max_peak" else actual[key] == value
-        if not passed:
-            raise ValueError(f"Output validation failed: {key}")
+    check_result(recipe["validation"], actual, peak)
     if any(step["peak"] > 1 for step in log["history"][:-1]):
         log["warnings"].append("Intermediate float exceeded full scale")
     if peak > 1:

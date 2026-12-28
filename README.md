@@ -1,5 +1,37 @@
 # ThePicAudio
 
+## 멀티트랙 프로젝트
+
+저장소 루트의 PowerShell에서 실행합니다. 헤드리스 믹서는 외부 파일과
+가공·합성 레시피를 같은 타임라인에 올립니다. 예제 5개는 합성 입력만으로 실행됩니다.
+아래 명령은 기존 예제 파일을 읽고 새 작업 폴더에 프로젝트와 의존성을 복사합니다.
+
+```powershell
+.\.venv\Scripts\python.exe scripts/check_environment.py
+.\.venv\Scripts\python.exe scripts/mix.py --describe-schema
+$review = New-Item -ItemType Directory -Path ("outputs/review-" + [guid]::NewGuid()) -Force
+Copy-Item examples/*.mix.json,examples/metal.json $review.FullName
+Copy-Item examples/synthesis $review.FullName -Recurse
+$project = Join-Path $review.FullName 'reverb-send.mix.json'
+.\.venv\Scripts\python.exe scripts/mix.py --project $project --dry-run
+if ($LASTEXITCODE -eq 0) { .\.venv\Scripts\python.exe scripts/mix.py --project $project --stems --plots }
+```
+
+실행 전 dry-run의 warnings와 validation을 확인하세요. 실제 실행 시 output의 새 폴더에
+마스터, provenance.json, 요청한 스템과 PNG를 저장합니다. 재실행할 때는 프로젝트의
+export.output을 새 폴더로 지정하세요.
+
+|프로젝트|검토할 기능|
+|---|---|
+|[기계 충격](examples/mechanical-impact.mix.json)|가공 레시피 안의 합성 소스, 샘플 단위 타격 배치와 공통 그룹 처리|
+|[에너지 활성화](examples/energy-activation.mix.json)|충전과 확인 레이어, 팬 이동, 피치 변환, 딜레이 리턴|
+|[엔진 앰비언스](examples/engine-ambience.mix.json)|반복, 크로스페이드, 디튠, 그룹 버스 연결|
+|[UI 시퀀스](examples/ui-sequence.mix.json)|같은 소스의 구간 재사용, 레벨·팬 자동화|
+|[공유 리버브](examples/reverb-send.mix.json)|pre와 post 센드, 공통 잔향 버스와 여유 시간|
+
+외부 WAV와 합성을 함께 쓰는 JSON은 [프로젝트 형식](references/mix_project.md)에 있습니다.
+시간 단위, 팬 법칙, 잔향과 스템 합산 조건은 [멀티트랙 믹싱](references/multitrack_mixing.md)을 참고하세요.
+
 ## 원본 파일 없이 사운드 합성하기
 
 환경을 설치한 뒤 저장소 루트의 PowerShell에서 실행합니다. 아래 예제는

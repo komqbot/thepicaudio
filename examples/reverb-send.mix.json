@@ -1,0 +1,104 @@
+{
+  "schema_version": "mix-1.0",
+  "metadata": {
+    "title": "reverb-send",
+    "license": "Local synthesis examples"
+  },
+  "sample_rate_hz": 48000,
+  "channels": 2,
+  "duration": 115200,
+  "seed": 42,
+  "sources": {
+    "impact": {
+      "type": "synthesis",
+      "path": "synthesis/impact.json"
+    },
+    "ui-confirm": {
+      "type": "synthesis",
+      "path": "synthesis/ui-confirm.json"
+    }
+  },
+  "tracks": [
+    {
+      "id": "strike",
+      "name": "strike",
+      "clips": [
+        {
+          "source": "impact",
+          "start": 0
+        }
+      ],
+      "sends": [
+        {
+          "bus": "room",
+          "db": -5,
+          "mode": "post"
+        }
+      ]
+    },
+    {
+      "id": "pulse",
+      "name": "pulse",
+      "clips": [
+        {
+          "source": "ui-confirm",
+          "start": 22500
+        }
+      ],
+      "gain_db": -10,
+      "sends": [
+        {
+          "bus": "room",
+          "db": -9,
+          "mode": "pre"
+        }
+      ]
+    }
+  ],
+  "buses": [
+    {
+      "id": "room",
+      "name": "room",
+      "operations": [
+        {
+          "op": "reverb",
+          "params": {
+            "room_size": 0.68,
+            "dry_level": 0,
+            "wet_level": 0.75,
+            "width": 1
+          }
+        }
+      ]
+    }
+  ],
+  "master": {
+    "operations": [
+      {
+        "op": "fade_out",
+        "params": {
+          "duration_s": 0.12
+        }
+      },
+      {
+        "op": "peak_normalize",
+        "params": {
+          "target_dbfs": -5
+        }
+      }
+    ]
+  },
+  "export": {
+    "output": "take-reverb-send/master.wav",
+    "format": {
+      "container": "WAV",
+      "subtype": "FLOAT"
+    }
+  },
+  "validation": {
+    "max_peak": 0.57,
+    "frames": 115200,
+    "sample_rate_hz": 48000,
+    "channels": 2
+  }
+}

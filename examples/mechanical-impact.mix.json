@@ -1,0 +1,94 @@
+{
+  "schema_version": "mix-1.0",
+  "metadata": {
+    "title": "mechanical-impact",
+    "license": "Local synthesis examples"
+  },
+  "sample_rate_hz": 48000,
+  "channels": 2,
+  "duration": 52800,
+  "seed": 42,
+  "sources": {
+    "metal": {
+      "type": "processing",
+      "path": "metal.json"
+    },
+    "impact": {
+      "type": "synthesis",
+      "path": "synthesis/impact.json"
+    }
+  },
+  "tracks": [
+    {
+      "id": "body",
+      "name": "body",
+      "clips": [
+        {
+          "source": "impact",
+          "start": 0,
+          "gain_db": -5
+        }
+      ],
+      "output_bus": "assembly"
+    },
+    {
+      "id": "strike",
+      "name": "strike",
+      "clips": [
+        {
+          "source": "metal",
+          "start": 115,
+          "duration": 7000,
+          "fade_out": 1800
+        },
+        {
+          "source": "metal",
+          "start": 2600,
+          "offset": 500,
+          "duration": 5100,
+          "fade_out": 2000,
+          "gain_db": -6
+        }
+      ],
+      "pan": -0.24,
+      "output_bus": "assembly"
+    }
+  ],
+  "buses": [
+    {
+      "id": "assembly",
+      "name": "assembly",
+      "operations": [
+        {
+          "op": "saturation",
+          "params": {
+            "drive_db": 3
+          }
+        }
+      ]
+    }
+  ],
+  "master": {
+    "operations": [
+      {
+        "op": "peak_normalize",
+        "params": {
+          "target_dbfs": -5
+        }
+      }
+    ]
+  },
+  "export": {
+    "output": "take-mechanical-impact/master.wav",
+    "format": {
+      "container": "WAV",
+      "subtype": "FLOAT"
+    }
+  },
+  "validation": {
+    "max_peak": 0.57,
+    "frames": 52800,
+    "sample_rate_hz": 48000,
+    "channels": 2
+  }
+}
