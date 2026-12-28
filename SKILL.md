@@ -49,7 +49,21 @@ Prefer the following tools when available:
 Do not assume that a tool is installed.
 Verify availability before using it.
 
+### Windows environment
+
+From the repository root, run `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup.ps1`
+with 64-bit Python 3.12 available. Use `.venv\Scripts\python.exe` for scripts.
+Before processing, run `.venv\Scripts\python.exe scripts/check_environment.py`
+and resolve any nonzero exit. Locate FFmpeg via `imageio_ffmpeg.get_ffmpeg_exe()`.
+
 ## Output Requirements
+
+Run `.venv\Scripts\python.exe scripts/analyze.py input.wav --json-only` for
+one JSON line per successful input. Pass additional paths for batches.
+Use `--output outputs/analysis --plots` instead of `--json-only` for a saved
+report and six PNGs. Check stderr and exit status. Review warnings, nulls
+and [measurement conditions](references/audio_analysis.md) before making
+decisions. Never infer artistic quality or audible defects from metrics alone.
 
 - Preserve original source files.
 - Use descriptive output filenames.
